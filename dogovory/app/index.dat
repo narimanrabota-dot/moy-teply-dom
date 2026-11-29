@@ -419,9 +419,9 @@
         <div class="field">
           <label>Размер дома, м</label>
           <div style="display:flex;align-items:center;gap:8px;">
-            <input name="house_width" type="text" inputmode="decimal" value="8.0" placeholder="8.0" style="text-align:center;" oninput="normalizeDim(this)">
+            <input name="house_width" type="text" inputmode="decimal" value="8.0" placeholder="8.0" style="text-align:center;" oninput="normalizeDim(this); autoFillDays()">
             <span style="font-weight:600;color:#999;">×</span>
-            <input name="house_length" type="text" inputmode="decimal" value="6.5" placeholder="6.5" style="text-align:center;" oninput="normalizeDim(this)">
+            <input name="house_length" type="text" inputmode="decimal" value="6.5" placeholder="6.5" style="text-align:center;" oninput="normalizeDim(this); autoFillDays()">
             <span style="font-weight:600;color:#999;">м</span>
           </div>
         </div>
@@ -499,8 +499,8 @@
         </div>
         <div class="field">
           <label for="constructionDays">Срок строительства, дней</label>
-          <input name="construction_days" id="constructionDays" type="text" inputmode="numeric" maxlength="3" placeholder="напр. 60" oninput="onlyDigits(this,3)">
-          <div class="hint">Количество дней с даты завоза материала (2–3 цифры).</div>
+          <input name="construction_days" id="constructionDays" type="text" inputmode="numeric" maxlength="3" placeholder="напр. 60" oninput="onlyDigits(this,3)" onchange="checkDaysRisk()">
+          <div class="hint" id="daysHint">Количество дней с даты завоза материала. Рекомендуем 1 день на 1 м² площади дома.</div>
         </div>
       </div>
     </div>
@@ -5219,6 +5219,7 @@ async function htmlToDocxBlob(html) {
     if (el && !el.value) el.value = todayIso();
   }
   setTodayContractDate();
+  autoFillDays();
 
   // При повороте экрана / изменении ширины рамка обрезки пересчитывается (иначе остаётся в старых пикселях и вылезает за картинку).
   window.addEventListener("resize", () => {
@@ -5643,6 +5644,85 @@ async function htmlToDocxBlob(html) {
     el.value = el.value.replace(/\D/g, "").slice(0, n);
   }
 
+  // ===== Срок строительства: рекомендуем 1 календарный день на 1 м² площади дома =====
+  function houseAreaM2() {
+    const num = (n) => parseFloat(String((document.querySelector(`[name="${n}"]`) || {}).value || "").replace(",", ".")) || 0;
+    const w = num("house_width"), l = num("house_length");
+    return (w > 0 && l > 0) ? Math.round(w * l * 100) / 100 : 0;
+  }
+  function recommendedDays() { const a = houseAreaM2(); return a ? Math.ceil(a) : 0; }
+  function daysWord(n) {
+    const a = Math.abs(n) % 100, b = a % 10;
+    if (a > 10 && a < 20) return "дней";
+    if (b === 1) return "день";
+    if (b >= 2 && b <= 4) return "дня";
+    return "дней";
+  }
+  function fmtArea(a) { return String(a).replace(".", ","); }
+  // Подставляет рекомендуемый срок, если поле пустое или в нём стоит прежняя автоподстановка
+  // (срок, введённый менеджером вручную, не трогаем).
+  function autoFillDays() {
+    const el = document.getElementById("constructionDays"); if (!el) return;
+    const rec = recommendedDays();
+    const hint = document.getElementById("daysHint");
+    if (hint) hint.innerHTML = rec
+      ? `Рекомендуемый срок: <b>${rec} ${daysWord(rec)}</b> (1 день на 1 м², площадь дома ${fmtArea(houseAreaM2())} м²). Считается с даты завоза материала.`
+      : "Количество дней с даты завоза материала. Рекомендуем 1 день на 1 м² площади дома.";
+    if (!rec) return;
+    const cur = el.value.trim();
+    if (!cur || cur === el.dataset.autoVal) { el.value = String(rec); el.dataset.autoVal = String(rec); }
+  }
+  // Срок меньше рекомендуемого — предупреждаем сразу, как только менеджер ввёл значение.
+  function checkDaysRisk() {
+    const el = document.getElementById("constructionDays"); if (!el) return;
+    const n = parseInt(el.value, 10), rec = recommendedDays();
+    if (!n || !rec || n >= rec) return;
+    if (el.dataset.riskAck === String(n)) return; // этот срок уже подтверждён
+    showDaysRiskModal(n, rec);
+  }
+  function showDaysRiskModal(n, rec) {
+    const el = document.getElementById("constructionDays");
+    const old = document.getElementById("daysRiskModal"); if (old) old.remove();
+    const price = parseInt((document.querySelector('[name="price_rub"]') || {}).value, 10) || 0;
+    const perDay = price ? Math.round(price * 0.03) : 0;
+    const rub = (v) => v.toLocaleString("ru-RU") + " ₽";
+    const row = (k, v, strong) => `<tr><td style="padding:9px 12px;border-bottom:1px solid #ececec;color:#555;">${k}</td><td style="padding:9px 12px;border-bottom:1px solid #ececec;text-align:right;white-space:nowrap;${strong ? "font-weight:700;color:#c0392b;" : "font-weight:600;"}">${v}</td></tr>`;
+    const wrap = document.createElement("div");
+    wrap.id = "daysRiskModal";
+    wrap.setAttribute("role", "dialog");
+    wrap.setAttribute("aria-modal", "true");
+    wrap.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100001;display:flex;align-items:center;justify-content:center;padding:20px;";
+    wrap.innerHTML = `<div style="background:#fff;border-radius:16px;max-width:540px;width:100%;max-height:88vh;overflow:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.3);font-family:inherit;">
+      <div style="font-size:19px;font-weight:700;color:#c0392b;">⚠️ Срок строительства меньше рекомендуемого</div>
+      <table style="width:100%;border-collapse:collapse;margin:14px 0;font-size:14px;border:1px solid #ececec;border-radius:10px;">
+        ${row("Площадь дома", fmtArea(houseAreaM2()) + " м²")}
+        ${row("Рекомендуемый срок (1 день на 1 м²)", rec + " " + daysWord(rec))}
+        ${row("Указано в договоре", n + " " + daysWord(n), true)}
+        ${row("Не хватает", (rec - n) + " " + daysWord(rec - n), true)}
+        ${perDay ? row("Неустойка за 1 день просрочки (3% от цены)", rub(perDay), true) : ""}
+      </table>
+      <div style="font-size:14px;line-height:1.55;color:#222;">
+        Есть высокий риск не уложиться в этот срок. За каждый день просрочки клиент вправе потребовать неустойку в размере <b>3% от цены работ</b> (п. 5 ст. 28 Закона РФ «О защите прав потребителей»); общая сумма неустойки может дойти до полной цены работ.<br><br>
+        <b>Перед отправкой договора клиенту согласуйте этот срок с руководителем.</b>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px;">
+        <button type="button" id="daysRiskKeep" style="padding:11px 16px;border-radius:10px;border:1px solid #d0d0d5;background:#fff;font:inherit;font-size:14px;cursor:pointer;">Оставить ${n} ${daysWord(n)} — согласовано с руководителем</button>
+        <button type="button" id="daysRiskFix" style="padding:11px 16px;border-radius:10px;border:0;background:#16a34a;color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer;">Поставить ${rec} ${daysWord(rec)}</button>
+      </div>
+    </div>`;
+    document.body.appendChild(wrap);
+    const close = () => { wrap.remove(); document.removeEventListener("keydown", onKey); };
+    const onKey = (ev) => { if (ev.key === "Escape") close(); };
+    document.addEventListener("keydown", onKey);
+    wrap.querySelector("#daysRiskFix").addEventListener("click", () => {
+      if (el) { el.value = String(rec); el.dataset.autoVal = String(rec); delete el.dataset.riskAck; }
+      close();
+      if (typeof updateHints === "function") updateHints();
+    });
+    wrap.querySelector("#daysRiskKeep").addEventListener("click", () => { if (el) el.dataset.riskAck = String(n); close(); });
+    wrap.querySelector("#daysRiskFix").focus({ preventScroll: true });
+  }
+
   // Ограничивает год в поле даты 4 цифрами (иначе браузер разрешает 5+).
   function capYear(el) {
     const v = el.value; // формат YYYY-MM-DD
@@ -5806,7 +5886,7 @@ async function htmlToDocxBlob(html) {
     set("passport_number", "102648");
     set("client_reg_address", "г. Москва, ул. Тестовая, д. 1, кв. 5");
     set("material_delivery_date", "2026-09-20");
-    set("construction_days", "45");
+    set("construction_days", "60");
     set("price_rub", "1769130");
     set("advance_amount", "53000");
     set("windows_price", "70000");
@@ -6092,6 +6172,7 @@ async function htmlToDocxBlob(html) {
   function restoreTemplateData(data) {
     const form = document.getElementById("contractForm");
     const lostFields = [];   // поля из шаблона, которых больше нет в форме
+    { const _cd = document.getElementById("constructionDays"); if (_cd) { delete _cd.dataset.autoVal; delete _cd.dataset.riskAck; } }
     Object.keys(data).forEach((rawKey) => {
       if (rawKey.startsWith("__")) return;
       const key = FIELD_ALIASES[rawKey] || rawKey;   // учитываем переименования
@@ -6184,7 +6265,7 @@ async function htmlToDocxBlob(html) {
       material_delivery_date: (fd.get("delivery_by_agreement") === "on")
         ? "по согласованию с Заказчиком"
         : (formatRuDate((fd.get("material_delivery_date") || "").trim(), true) || "по согласованию с Заказчиком"),
-      construction_days: (fd.get("construction_days") || "").trim(),
+      construction_days: (fd.get("construction_days") || "").trim() || (recommendedDays() ? String(recommendedDays()) : ""),
       plot_address: fd.get("plot_address").trim(),
       house_size: `${(fd.get("house_width") || "").trim()} x ${(fd.get("house_length") || "").trim()} м`,
       price_rub: parseInt(fd.get("price_rub"), 10) || 0,
@@ -6933,6 +7014,8 @@ async function htmlToDocxBlob(html) {
     // Сроки
     const cd = raw("construction_days").trim();
     if (cd) { if (!/^\d+$/.test(cd)) add("high","Срок строительства должен быть числом дней."); else { const n = +cd; if (n < 20) add("mid","Срок строительства " + n + " дней — очень мало, проверьте."); if (n > 200) add("mid","Срок строительства " + n + " дней — очень много, проверьте."); } }
+    { const rec = recommendedDays(), nd = parseInt(cd, 10);
+      if (rec && nd && nd < rec) add("high", `Срок строительства ${nd} ${daysWord(nd)} меньше рекомендуемого — ${rec} ${daysWord(rec)} (1 день на 1 м², площадь дома ${fmtArea(houseAreaM2())} м²). Высокий риск просрочки: клиент вправе потребовать неустойку 3% от цены работ за каждый день (п. 5 ст. 28 Закона РФ «О защите прав потребителей»). Такой срок нужно согласовать с руководителем.`); }
 
     // Размеры
     if (raw("house_width").trim() && !raw("house_length").trim()) add("high","Указана только ширина дома, длина пустая.");
