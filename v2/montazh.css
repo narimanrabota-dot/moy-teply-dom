@@ -14,6 +14,8 @@
 .intro .intro-copy p { margin-top: 12px; max-width: 43ch; font-size:clamp(16px,1.3vw,17px); }
 .montazh .player { position: relative; }
 .montazh video { display: block; width: 100%; aspect-ratio: 16/9; border-radius: 16px; background: #192738; }
+/* Обложка заполняет кадр 16:9 до самых краёв. В полном экране видео вписывается целиком. */
+.montazh video.cover-poster:not(:fullscreen) { object-fit: cover; background: transparent; }
 .montazh .play { border: 0; border-radius: 16px; cursor: pointer; background: transparent; position: absolute; inset: 0; width: 100%; height: 100%; }
 .montazh .play[hidden] { display: none; }
 .montazh .play-symbol { position: absolute; top: 4%; right: 4%; width: 9%; aspect-ratio: 1; background: #082947; border-radius: 50%; display: grid; place-items: center; color: white; }
