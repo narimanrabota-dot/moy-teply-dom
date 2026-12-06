@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 505" font-family="Arial, sans-serif" fill="#263346" role="img"><title>Гвозди в пакете досок. Высота оси от низа доски, в миллиметрах</title>
+<text x="12" y="31" font-size="25" font-weight="650" fill="#29323a">Гвозди 80 мм</text>
+<text x="12" y="60" font-size="19" font-weight="400" fill="#29323a">Средняя доска</text>
+<text x="12" y="94" font-size="17" font-weight="650" fill="#29323a">Доска 150 мм</text>
+<rect x="12" y="108" width="246" height="82.5" rx="2" fill="#deb582" stroke="#90714d"/>
+<path d="M16 128.625 q45 -4 88 0 t138 -1" fill="none" stroke="#c79b6a"/>
+<path d="M16 149.25 q45 -4 88 0 t138 -1" fill="none" stroke="#c79b6a"/>
+<path d="M16 169.875 q45 -4 88 0 t138 -1" fill="none" stroke="#c79b6a"/>
+<circle cx="41" cy="163.0" r="5.8" fill="#845132" stroke="#4d3424"/>
+<circle cx="226" cy="163.0" r="5.8" fill="#845132" stroke="#4d3424"/>
+<path d="M258 163.0 h12" stroke="#8f7758"/>
+<text x="276" y="168.0" font-size="15" font-weight="400" fill="#29323a">50</text>
+<circle cx="41" cy="138.25" r="5.8" fill="#845132" stroke="#4d3424"/>
+<circle cx="226" cy="138.25" r="5.8" fill="#845132" stroke="#4d3424"/>
+<path d="M258 138.25 h12" stroke="#8f7758"/>
+<text x="276" y="143.25" font-size="15" font-weight="400" fill="#29323a">95</text>
+<text x="12" y="233" font-size="17" font-weight="650" fill="#29323a">Доска 200 мм</text>
+<rect x="12" y="247" width="246" height="110.00000000000001" rx="2" fill="#deb582" stroke="#90714d"/>
+<path d="M16 274.5 q45 -4 88 0 t138 -1" fill="none" stroke="#c79b6a"/>
+<path d="M16 302.0 q45 -4 88 0 t138 -1" fill="none" stroke="#c79b6a"/>
+<path d="M16 329.5 q45 -4 88 0 t138 -1" fill="none" stroke="#c79b6a"/>
+<circle cx="41" cy="329.5" r="5.8" fill="#845132" stroke="#4d3424"/>
+<circle cx="226" cy="329.5" r="5.8" fill="#845132" stroke="#4d3424"/>
+<path d="M258 329.5 h12" stroke="#8f7758"/>
+<text x="276" y="334.5" font-size="15" font-weight="400" fill="#29323a">50</text>
+<circle cx="41" cy="302.0" r="5.8" fill="#845132" stroke="#4d3424"/>
+<circle cx="226" cy="302.0" r="5.8" fill="#845132" stroke="#4d3424"/>
+<path d="M258 302.0 h12" stroke="#8f7758"/>
+<text x="276" y="307.0" font-size="15" font-weight="400" fill="#29323a">100</text>
+<circle cx="41" cy="280.0" r="5.8" fill="#845132" stroke="#4d3424"/>
+<circle cx="226" cy="280.0" r="5.8" fill="#845132" stroke="#4d3424"/>
+<path d="M258 280.0 h12" stroke="#8f7758"/>
+<text x="276" y="285.0" font-size="15" font-weight="400" fill="#29323a">140</text>
+<text x="12" y="389" font-size="17" font-weight="650" fill="#29323a">Шаг по ряду 80 см</text>
+<text x="12" y="416" font-size="16" font-weight="400" fill="#29323a">Первый ряд в 4,5 см от торца</text>
+<text x="367" y="31" font-size="25" font-weight="650" fill="#29323a">Гвозди 120 мм</text>
+<text x="367" y="60" font-size="19" font-weight="400" fill="#29323a">Внутренняя доска</text>
+<text x="367" y="94" font-size="17" font-weight="650" fill="#29323a">Доска 150 мм</text>
+<rect x="367" y="108" width="246" height="82.5" rx="2" fill="#deb582" stroke="#90714d"/>
+<path d="M371 128.625 q45 -4 88 0 t138 -1" fill="none" stroke="#c79b6a"/>
+<path d="M371 149.25 q45 -4 88 0 t138 -1" fill="none" stroke="#c79b6a"/>
+<path d="M371 169.875 q45 -4 88 0 t138 -1" fill="none" stroke="#c79b6a"/>
+<circle cx="396" cy="174.0" r="5.8" fill="#845132" stroke="#4d3424"/>
+<circle cx="581" cy="174.0" r="5.8" fill="#845132" stroke="#4d3424"/>
+<circle cx="488.5" cy="174.0" r="5.8" fill="#fff5e2" stroke="#845132" stroke-width="2" stroke-dasharray="3 2"/>
+<path d="M613 174.0 h12" stroke="#8f7758"/>
+<text x="631" y="179.0" font-size="15" font-weight="400" fill="#29323a">30</text>
+<circle cx="396" cy="152.0" r="5.8" fill="#845132" stroke="#4d3424"/>
+<circle cx="581" cy="152.0" r="5.8" fill="#845132" stroke="#4d3424"/>
+<circle cx="488.5" cy="152.0" r="5.8" fill="#fff5e2" stroke="#845132" stroke-width="2" stroke-dasharray="3 2"/>
+<path d="M613 152.0 h12" stroke="#8f7758"/>
+<text x="631" y="157.0" font-size="15" font-weight="400" fill="#29323a">70</text>
+<circle cx="396" cy="127.25" r="5.8" fill="#845132" stroke="#4d3424"/>
+<circle cx="581" cy="127.25" r="5.8" fill="#845132" stroke="#4d3424"/>
+<circle cx="488.5" cy="127.25" r="5.8" fill="#fff5e2" stroke="#845132" stroke-width="2" stroke-dasharray="3 2"/>
+<path d="M613 127.25 h12" stroke="#8f7758"/>
+<text x="631" y="132.25" font-size="15" font-weight="400" fill="#29323a">115</text>
+<text x="367" y="233" font-size="17" font-weight="650" fill="#29323a">Доска 200 мм</text>
+<rect x="367" y="247" width="246" height="110.00000000000001" rx="2" fill="#deb582" stroke="#90714d"/>
+<path d="M371 274.5 q45 -4 88 0 t138 -1" fill="none" stroke="#c79b6a"/>
+<path d="M371 302.0 q45 -4 88 0 t138 -1" fill="none" stroke="#c79b6a"/>
+<path d="M371 329.5 q45 -4 88 0 t138 -1" fill="none" stroke="#c79b6a"/>
+<circle cx="396" cy="340.5" r="5.8" fill="#845132" stroke="#4d3424"/>
+<circle cx="581" cy="340.5" r="5.8" fill="#845132" stroke="#4d3424"/>
+<circle cx="488.5" cy="340.5" r="5.8" fill="#fff5e2" stroke="#845132" stroke-width="2" stroke-dasharray="3 2"/>
+<path d="M613 340.5 h12" stroke="#8f7758"/>
+<text x="631" y="345.5" font-size="15" font-weight="400" fill="#29323a">30</text>
+<circle cx="396" cy="315.75" r="5.8" fill="#845132" stroke="#4d3424"/>
+<circle cx="581" cy="315.75" r="5.8" fill="#845132" stroke="#4d3424"/>
+<circle cx="488.5" cy="315.75" r="5.8" fill="#fff5e2" stroke="#845132" stroke-width="2" stroke-dasharray="3 2"/>
+<path d="M613 315.75 h12" stroke="#8f7758"/>
+<text x="631" y="320.75" font-size="15" font-weight="400" fill="#29323a">75</text>
+<circle cx="396" cy="291.0" r="5.8" fill="#845132" stroke="#4d3424"/>
+<circle cx="581" cy="291.0" r="5.8" fill="#845132" stroke="#4d3424"/>
+<circle cx="488.5" cy="291.0" r="5.8" fill="#fff5e2" stroke="#845132" stroke-width="2" stroke-dasharray="3 2"/>
+<path d="M613 291.0 h12" stroke="#8f7758"/>
+<text x="631" y="296.0" font-size="15" font-weight="400" fill="#29323a">120</text>
+<circle cx="396" cy="266.25" r="5.8" fill="#845132" stroke="#4d3424"/>
+<circle cx="581" cy="266.25" r="5.8" fill="#845132" stroke="#4d3424"/>
+<circle cx="488.5" cy="266.25" r="5.8" fill="#fff5e2" stroke="#845132" stroke-width="2" stroke-dasharray="3 2"/>
+<path d="M613 266.25 h12" stroke="#8f7758"/>
+<text x="631" y="271.25" font-size="15" font-weight="400" fill="#29323a">165</text>
+<text x="367" y="389" font-size="17" font-weight="650" fill="#29323a">Шаг по ряду 40 см</text>
+<text x="367" y="416" font-size="16" font-weight="400" fill="#29323a">Первый ряд в 6 см от торца</text>
+<text x="12" y="491" font-size="16" font-weight="400" fill="#29323a">Цифры справа от досок — высоты гвоздей от нижней кромки, мм.</text><circle cx="18" cy="451" r="5.8" fill="#845132" stroke="#4d3424"/><text x="32" y="457" font-size="16">Со стороны комнат</text><circle cx="210" cy="451" r="5.8" fill="#fff5e2" stroke="#845132" stroke-width="2" stroke-dasharray="3 2"/><text x="224" y="457" font-size="16">С улицы, со сдвигом на 20 см</text></svg>
