@@ -234,3 +234,12 @@ document.querySelectorAll('a.nav__it[href="stroim-obvyazka.html"], a.mnav__it[hr
   floor.querySelector('small').textContent = 'Лаги, распорки и усиления · видео и техкарта';
   item.after(floor);
 });
+
+document.querySelectorAll('a.nav__it[href="stroim-karkas-pola.html"], a.mnav__it[href="stroim-karkas-pola.html"]').forEach(function (item) {
+  if (item.parentElement.querySelector('a[href="stroim-vagonka.html"]')) return;
+  var lining = item.cloneNode(true);
+  lining.href = 'stroim-vagonka.html';
+  lining.querySelector('b').textContent = 'Монтаж вагонки';
+  lining.querySelector('small').textContent = 'Обрешётка, стыки и крепление · видео и техкарта';
+  item.after(lining);
+});
