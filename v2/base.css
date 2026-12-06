@@ -547,7 +547,7 @@ a.ct__v::before,.kmap__more::before{
    на телефоне — кнопки по 44 px. */
 .nav .nav__sub--ic{min-width:376px;max-width:400px;padding:var(--sp-8);box-shadow:var(--sh-2)}
 .nav .nav__sub .nav__it{
-  display:flex;align-items:center;gap:var(--sp-12);min-height:56px;
+  display:flex;flex:0 0 auto;align-items:center;gap:var(--sp-12);min-height:56px;
   padding:var(--sp-8) var(--sp-12);border-radius:var(--r-inner);
   font-size:var(--fs-sm);font-weight:400;color:var(--ink);white-space:normal;
   transition:background-color .2s var(--e);
