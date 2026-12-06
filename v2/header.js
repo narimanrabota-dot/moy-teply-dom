@@ -224,3 +224,13 @@ document.addEventListener('click', function (e) {
   e.preventDefault();
   window.KNB.button.click();
 });
+
+// Добавляем этап в общую навигацию внутренних страниц.
+document.querySelectorAll('a.nav__it[href="stroim-obvyazka.html"], a.mnav__it[href="stroim-obvyazka.html"]').forEach(function (item) {
+  if (item.parentElement.querySelector('a[href="stroim-karkas-pola.html"]')) return;
+  var floor = item.cloneNode(true);
+  floor.href = 'stroim-karkas-pola.html';
+  floor.querySelector('b').textContent = 'Каркас пола';
+  floor.querySelector('small').textContent = 'Лаги, распорки и усиления · видео и техкарта';
+  item.after(floor);
+});
