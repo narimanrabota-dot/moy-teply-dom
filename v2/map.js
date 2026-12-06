@@ -4,7 +4,7 @@
   var box = document.getElementById('kmap');
   if (!box) return;
 
-  var LAT = 55.62095, LNG = 37.44542;   /* ул. Адмирала Корнилова, 66 (Коммунарка), координаты дома по OpenStreetMap */
+  var LAT = 55.683871, LNG = 37.412850;   /* Торговая ул., с2, п. г. т. Заречье */
   var SRC = 'https://yandex.ru/map-widget/v1/?ll=' + LNG + '%2C' + LAT +
             '&z=16&pt=' + LNG + ',' + LAT + ',pm2rdm';
 
@@ -41,7 +41,7 @@
     box.classList.add('is-on');
     var f = document.createElement('iframe');
     f.src = SRC;
-    f.title = 'Карта проезда: Москва, улица Адмирала Корнилова, 66, строение 20';
+    f.title = 'Карта проезда: Московская область, п. г. т. Заречье, Торговая ул., с2';
     f.loading = 'lazy';
     f.setAttribute('allowfullscreen', '');
     box.appendChild(f);
