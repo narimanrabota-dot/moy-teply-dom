@@ -243,3 +243,9 @@ document.querySelectorAll('a.nav__it[href="stroim-karkas-pola.html"], a.mnav__it
   lining.querySelector('small').textContent = 'Обрешётка, стыки и крепление · видео и техкарта';
   item.after(lining);
 });
+
+// Keep the full installation guide in the construction menu on older pages.
+document.querySelectorAll('.nav__it[href="stroim-obvyazka.html"], .mnav__it[href="stroim-obvyazka.html"]').forEach(function (item) {
+  item.querySelector('b').textContent = 'Обвязка дома';
+  item.querySelector('small').textContent = 'Пакет досок и угловые узлы';
+});
