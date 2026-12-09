@@ -1,5 +1,5 @@
 {
- "stamp": "da39a3ee5e6b",
+ "stamp": "ea62a0805318",
  "kontakty": {
   "phone": "79782516469",
   "whatsapp": "79782516469",
@@ -1279,14 +1279,43 @@
    ]
   },
   {
+   "card": "proekt-milan-10x6-2.html",
+   "slug": "milan-10x6-2",
+   "title": "Милан 10 × 6 с открытой террасой",
+   "sub": "Готовый проект серии «Милан» · один этаж, открытая терраса со ступенями во всю ширину",
+   "series": "",
+   "photo": "img/milan-10x6-2-fasad-1-th.webp",
+   "hidden": true,
+   "in_catalog": false,
+   "prices": {
+    "Холодный контур": 2220000,
+    "Комфорт": 2520000,
+    "Премиум": 3060000
+   },
+   "calc": {
+    "Холодный контур": 2220000,
+    "Комфорт": 2520000,
+    "Премиум": 3060000
+   },
+   "hand": false,
+   "gallery": [
+    {
+     "src": "img/milan-10x6-2-fasad-1.webp",
+     "th": "img/milan-10x6-2-fasad-1-th.webp",
+     "alt": "Дом с открытой террасой",
+     "kind": "fasad"
+    }
+   ]
+  },
+  {
    "card": "proekt-milan-10x6.html",
    "slug": "milan-10x6",
    "title": "Милан 10 × 6 с террасой под кровлей",
    "sub": "Готовый проект серии «Милан» · один этаж, терраса под общей кровлей",
-   "series": "Милан",
+   "series": "",
    "photo": "img/milan-10x6-fasad-1-th.webp",
-   "hidden": false,
-   "in_catalog": true,
+   "hidden": true,
+   "in_catalog": false,
    "prices": {
     "Холодный контур": 2220000,
     "Комфорт": 2520000,
@@ -1348,35 +1377,6 @@
      "kind": "interer"
     }
    ]
-  },
-  {
-   "card": "proekt-milan-10x6-2.html",
-   "slug": "milan-10x6-2",
-   "title": "Милан 10 × 6 с открытой террасой",
-   "sub": "Готовый проект серии «Милан» · один этаж, открытая терраса со ступенями во всю ширину",
-   "series": "Милан",
-   "photo": "img/milan-10x6-2-fasad-1-th.webp",
-   "hidden": false,
-   "in_catalog": true,
-   "prices": {
-    "Холодный контур": 2220000,
-    "Комфорт": 2520000,
-    "Премиум": 3060000
-   },
-   "calc": {
-    "Холодный контур": 2220000,
-    "Комфорт": 2520000,
-    "Премиум": 3060000
-   },
-   "hand": false,
-   "gallery": [
-    {
-     "src": "img/milan-10x6-2-fasad-1.webp",
-     "th": "img/milan-10x6-2-fasad-1-th.webp",
-     "alt": "Дом с открытой террасой",
-     "kind": "fasad"
-    }
-   ]
   }
  ],
  "serii": [
@@ -1411,28 +1411,19 @@
  ],
  "otzyvy": [
   {
+   "key": "../video/rt/f0d882a76504b4d17f5c01278a1692b6.mp4",
+   "title": "Отзыв Александра",
+   "sub": "Дом 7 × 11 в Щёлковском районе: сроки и обзор",
+   "cover": "img/otzyv-aleksandra-7x11-cover.webp",
+   "id": null,
+   "series": "",
+   "dur": null
+  },
+  {
    "key": "../video/big/glavnaya-obzor-original.mp4",
    "title": "Отзыв Владислава",
    "sub": "Честный отзыв после первых холодов",
-   "cover": "",
-   "id": null,
-   "series": "",
-   "dur": null
-  },
-  {
-   "key": "../video/rt/b6df13853d9bdc8d625cdc3a054b675f.mp4",
-   "title": "Отзыв Эдуарда",
-   "sub": "Честный отзыв о доме «Стамбул» 9 × 8,65 м · «Холодный контур»",
-   "cover": "img/otzyv-klienta-9-cover.webp",
-   "id": null,
-   "series": "",
-   "dur": null
-  },
-  {
-   "key": "../video/big/%D0%9E%D1%82%D0%B7%D1%8B%D0%B2%20%D0%95%D0%BB%D0%B5%D0%BD%D1%8B%20%E2%80%94%20%D0%B4%D0%BE%D0%BC%20%D0%A1%D1%82%D0%B0%D0%BC%D0%B1%D1%83%D0%BB.mp4",
-   "title": "Отзыв Елены",
-   "sub": "Спустя время после сдачи дома",
-   "cover": "",
+   "cover": "img/otzyv-vladislava-cover-2.webp",
    "id": null,
    "series": "",
    "dur": null
@@ -1447,10 +1438,28 @@
    "dur": null
   },
   {
+   "key": "../video/big/%D0%9E%D1%82%D0%B7%D1%8B%D0%B2%20%D0%95%D0%BB%D0%B5%D0%BD%D1%8B%20%E2%80%94%20%D0%B4%D0%BE%D0%BC%20%D0%A1%D1%82%D0%B0%D0%BC%D0%B1%D1%83%D0%BB.mp4",
+   "title": "Отзыв Елены",
+   "sub": "Спустя время после сдачи дома",
+   "cover": "img/otzyv-eleny-cover.webp",
+   "id": null,
+   "series": "",
+   "dur": null
+  },
+  {
+   "key": "../video/rt/3406908d39a58f9dea8d4fb36ad543b6.mp4",
+   "title": "Отзыв Сергея",
+   "sub": "Дом 12 × 8 в Воскресенске: сроки и обзор",
+   "cover": "img/otzyv-sergeya-cover.webp",
+   "id": null,
+   "series": "",
+   "dur": null
+  },
+  {
    "key": "../video/big/%D0%94%D0%BE%D0%BC%20%D0%A1%D1%82%D0%B0%D0%BC%D0%B1%D1%83%D0%BB%20%D0%B2%20%D0%B3%D0%BE%D1%80%D0%BE%D0%B4%D0%B5%20%D0%92%D0%B8%D0%B4%D0%BD%D0%BE%D0%B5.mp4",
    "title": "Отзыв Валерия",
    "sub": "Дом «Стамбул» в городе Видное: обзор и стройка",
-   "cover": "",
+   "cover": "img/otzyv-valeriya-cover.webp",
    "id": null,
    "series": "",
    "dur": null
@@ -1474,10 +1483,10 @@
    "dur": null
   },
   {
-   "key": "../video/rt/a183e330f511dd5df1b2e92a8862aa4d.mp4",
-   "title": "Отзыв Азгама",
-   "sub": "Дом сдан, живёт круглый год",
-   "cover": "img/otzyv-klienta-1-cover.webp",
+   "key": "../video/rt/b6df13853d9bdc8d625cdc3a054b675f.mp4",
+   "title": "Отзыв Эдуарда",
+   "sub": "Честный отзыв о доме «Стамбул» 9 × 8,65 м · «Холодный контур»",
+   "cover": "img/otzyv-klienta-9-cover.webp",
    "id": null,
    "series": "",
    "dur": null
@@ -1496,6 +1505,15 @@
    "title": "Отзыв Оксаны",
    "sub": "Дом с террасой",
    "cover": "img/otzyv-klienta-5-cover.webp",
+   "id": null,
+   "series": "",
+   "dur": null
+  },
+  {
+   "key": "../video/rt/a183e330f511dd5df1b2e92a8862aa4d.mp4",
+   "title": "Отзыв Азгама",
+   "sub": "Дом сдан, живёт круглый год",
+   "cover": "img/otzyv-klienta-1-cover.webp",
    "id": null,
    "series": "",
    "dur": null

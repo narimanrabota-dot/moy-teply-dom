@@ -1,0 +1,5 @@
+{
+  "tile": "\n          <a class=\"pcard\" href=\"proekt-milan-10x6-2.html\">\n            <span class=\"pcard__ph\">\n              <img src=\"../img/milan-10x6-2-fasad-1-th.webp\" alt=\"Каркасный дом «Милан 10 × 6» с открытой террасой\" decoding=\"async\" loading=\"lazy\">\n              <span class=\"pcard__pill\">60&nbsp;м²</span>\n            </span>\n            <span class=\"pcard__b\">\n              <span class=\"pcard__n\">Милан 10 × 6 с открытой террасой</span>\n              <span class=\"pcard__d\">1 этаж · открытая терраса 12&nbsp;м² со ступенями</span>\n              <span class=\"pcard__p\">от 2 220 000 ₽</span>\n            </span>\n          </a>",
+  "ser": "milan",
+  "after": "proekt-milan-10x6.html"
+}
