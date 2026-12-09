@@ -29,12 +29,12 @@
     <image:image><image:loc>https://moy-teply-dom.ru/img/serii-vladivostok.webp</image:loc></image:image>
     <image:image><image:loc>https://moy-teply-dom.ru/img/serii-parma.webp</image:loc></image:image>
     <image:image><image:loc>https://moy-teply-dom.ru/img/serii-sochi.webp</image:loc></image:image>
-    <image:image><image:loc>https://moy-teply-dom.ru/img/serii-milan.webp</image:loc></image:image>
     <image:image><image:loc>https://moy-teply-dom.ru/img/serii-nicca.webp</image:loc></image:image>
     <image:image><image:loc>https://moy-teply-dom.ru/img/stambul-9h8-fasad-1-th.webp</image:loc></image:image>
     <image:image><image:loc>https://moy-teply-dom.ru/img/stambul-7h75-fasad-1-th.webp</image:loc></image:image>
     <image:image><image:loc>https://moy-teply-dom.ru/img/stambul-75h6-fasad-1-th.webp</image:loc></image:image>
     <image:image><image:loc>https://moy-teply-dom.ru/img/stambul-75h6-2-fasad-1-th.webp</image:loc></image:image>
+    <image:image><image:loc>https://moy-teply-dom.ru/img/stambul-9h7-fasad-1-th.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://moy-teply-dom.ru/proekt-parma-10x8.html</loc>
@@ -887,6 +887,11 @@
     <image:image><image:loc>https://moy-teply-dom.ru/img/hranenie-materialov-cover.webp</image:loc></image:image>
   </url>
   <url>
+    <loc>https://moy-teply-dom.ru/stroim-karkas-pola.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://moy-teply-dom.ru/stroim-kommunikacii.html</loc>
     <lastmod>2026-12-09</lastmod>
     <priority>0.6</priority>
@@ -993,6 +998,11 @@
     <image:image><image:loc>https://moy-teply-dom.ru/img/setka-05.webp</image:loc></image:image>
     <image:image><image:loc>https://moy-teply-dom.ru/img/setka-06.webp</image:loc></image:image>
     <image:image><image:loc>https://moy-teply-dom.ru/img/setka-07.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://moy-teply-dom.ru/stroim-vagonka.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://moy-teply-dom.ru/stroim-ventilyaciya.html</loc>
