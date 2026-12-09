@@ -1279,43 +1279,14 @@
    ]
   },
   {
-   "card": "proekt-milan-10x6-2.html",
-   "slug": "milan-10x6-2",
-   "title": "Милан 10 × 6 с открытой террасой",
-   "sub": "Готовый проект серии «Милан» · один этаж, открытая терраса со ступенями во всю ширину",
-   "series": "",
-   "photo": "img/milan-10x6-2-fasad-1-th.webp",
-   "hidden": true,
-   "in_catalog": false,
-   "prices": {
-    "Холодный контур": 2220000,
-    "Комфорт": 2520000,
-    "Премиум": 3060000
-   },
-   "calc": {
-    "Холодный контур": 2220000,
-    "Комфорт": 2520000,
-    "Премиум": 3060000
-   },
-   "hand": false,
-   "gallery": [
-    {
-     "src": "img/milan-10x6-2-fasad-1.webp",
-     "th": "img/milan-10x6-2-fasad-1-th.webp",
-     "alt": "Дом с открытой террасой",
-     "kind": "fasad"
-    }
-   ]
-  },
-  {
    "card": "proekt-milan-10x6.html",
    "slug": "milan-10x6",
    "title": "Милан 10 × 6 с террасой под кровлей",
    "sub": "Готовый проект серии «Милан» · один этаж, терраса под общей кровлей",
-   "series": "",
+   "series": "Милан",
    "photo": "img/milan-10x6-fasad-1-th.webp",
    "hidden": true,
-   "in_catalog": false,
+   "in_catalog": true,
    "prices": {
     "Холодный контур": 2220000,
     "Комфорт": 2520000,
@@ -1375,6 +1346,35 @@
      "th": "img/milan-10x6-interer-4-th.webp",
      "alt": "Спальня",
      "kind": "interer"
+    }
+   ]
+  },
+  {
+   "card": "proekt-milan-10x6-2.html",
+   "slug": "milan-10x6-2",
+   "title": "Милан 10 × 6 с открытой террасой",
+   "sub": "Готовый проект серии «Милан» · один этаж, открытая терраса со ступенями во всю ширину",
+   "series": "Милан",
+   "photo": "img/milan-10x6-2-fasad-1-th.webp",
+   "hidden": true,
+   "in_catalog": true,
+   "prices": {
+    "Холодный контур": 2220000,
+    "Комфорт": 2520000,
+    "Премиум": 3060000
+   },
+   "calc": {
+    "Холодный контур": 2220000,
+    "Комфорт": 2520000,
+    "Премиум": 3060000
+   },
+   "hand": false,
+   "gallery": [
+    {
+     "src": "img/milan-10x6-2-fasad-1.webp",
+     "th": "img/milan-10x6-2-fasad-1-th.webp",
+     "alt": "Дом с открытой террасой",
+     "kind": "fasad"
     }
    ]
   }
