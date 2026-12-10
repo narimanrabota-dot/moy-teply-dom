@@ -1,0 +1,20 @@
+name: Diagnose Elena HTTP range
+on:
+  push:
+    branches:
+      - chatgpt/check-elena-source-20261210
+permissions:
+  contents: read
+jobs:
+  range:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Test if source honors HTTP Range
+        shell: bash
+        run: |
+          URL='https://moy-teply-dom.ru/video/big/%D0%9E%D1%82%D0%B7%D1%8B%D0%B2%20%D0%95%D0%BB%D0%B5%D0%BD%D1%8B%20%E2%80%94%20%D0%B4%D0%BE%D0%BC%20%D0%A1%D1%82%D0%B0%D0%BC%D0%B1%D1%83%D0%BB.mp4'
+          curl -sS -m 18 -L -r 100000000-100001023 -D headers.txt -o sample.bin "$URL" || true
+          grep -iE 'HTTP/|content-(range|length|type)|accept-ranges' headers.txt || true
+          du -h sample.bin || true
+          wc -c sample.bin || true
