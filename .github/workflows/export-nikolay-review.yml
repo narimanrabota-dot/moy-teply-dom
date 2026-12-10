@@ -1,0 +1,49 @@
+name: Export Nikolay review (under 19 MB)
+on:
+  push:
+    branches:
+      - chatgpt/export-nikolay-19mb-20261210
+permissions:
+  contents: read
+jobs:
+  export_review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Download original and compress with title
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y ffmpeg; fi
+          curl --retry 4 --retry-delay 3 -fL 'https://raw.githubusercontent.com/narimanrabota-dot/moy-teply-dom/main/video/rt/d11ae825379db968cdc3a28a6dc9b415.mp4' -o original.mp4
+          test "$(stat -c %s original.mp4)" -gt 10000000
+          echo 'Отзыв Николая' > title1.txt
+          echo 'Дом «Стамбул» · 10 × 8 м' > title2.txt
+          W="$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 original.mp4)"
+          H="$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 original.mp4)"
+          if [ "$W" -gt "$H" ]; then
+            SCALE='scale=960:-2'; TOP=120; F1=37; F2=29; Y1=20; Y2=70
+          else
+            SCALE='scale=-2:960'; TOP=150; F1=37; F2=29; Y1=29; Y2=90
+          fi
+          FONT='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+          FILTER="fps=20,${SCALE},format=yuv420p,drawbox=x=0:y=0:w=iw:h=${TOP}:color=black@0.60:t=fill,drawtext=fontfile=${FONT}:textfile=title1.txt:fontcolor=white:fontsize=${F1}:x=(w-text_w)/2:y=${Y1},drawtext=fontfile=${FONT}:textfile=title2.txt:fontcolor=white:fontsize=${F2}:x=(w-text_w)/2:y=${Y2}"
+          OUT='Otzyv_Nikolaya_Stambul_10x8.mp4'
+          for rate in 320 290 260 225; do
+            echo "Encoding video with target ${rate}k"
+            rm -f /tmp/nik_pass-0.log /tmp/nik_pass-0.log.mbtree
+            ffmpeg -hide_banner -loglevel error -y -i original.mp4 -vf "$FILTER" -c:v libx264 -preset fast -b:v "${rate}k" -pass 1 -passlogfile /tmp/nik_pass -an -f null /dev/null
+            ffmpeg -hide_banner -loglevel error -y -i original.mp4 -vf "$FILTER" -c:v libx264 -preset fast -b:v "${rate}k" -pass 2 -passlogfile /tmp/nik_pass -c:a aac -b:a 48k -ac 1 -movflags +faststart "$OUT"
+            SIZE="$(stat -c %s "$OUT")"
+            echo "Output bytes: $SIZE"
+            if [ "$SIZE" -le 19000000 ]; then break; fi
+          done
+          test "$(stat -c %s "$OUT")" -le 19000000
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 "$OUT"
+      - name: Upload ready MP4 (expires in 7 days)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Otzyv_Nikolaya_Stambul_10x8_under_19MB
+          path: Otzyv_Nikolaya_Stambul_10x8.mp4
+          retention-days: 7
+          if-no-files-found: error
