@@ -1,0 +1,58 @@
+name: Export Elena review (under 20 MB)
+on:
+  push:
+    branches:
+      - chatgpt/export-elena-20mb-20261210
+permissions:
+  contents: read
+jobs:
+  export_review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Download the actual Elena video and compress it
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y ffmpeg; fi
+          URLS=(
+            'https://moy-teply-dom.ru/video/big/%D0%9E%D1%82%D0%B7%D1%8B%D0%B2%20%D0%95%D0%BB%D0%B5%D0%BD%D1%8B%20%E2%80%94%20%D0%B4%D0%BE%D0%BC%20%D0%A1%D1%82%D0%B0%D0%BC%D0%B1%D1%83%D0%BB.mp4'
+            'https://www.moy-teply-dom.ru/video/big/%D0%9E%D1%82%D0%B7%D1%8B%D0%B2%20%D0%95%D0%BB%D0%B5%D0%BD%D1%8B%20%E2%80%94%20%D0%B4%D0%BE%D0%BC%20%D0%A1%D1%82%D0%B0%D0%BC%D0%B1%D1%83%D0%BB.mp4'
+          )
+          GOOD=0
+          for URL in "${URLS[@]}"; do
+            echo "Trying source: $URL"
+            if curl -fLSs --retry 2 --retry-delay 4 --connect-timeout 12 --max-time 240 -A 'Mozilla/5.0' "$URL" -o original.mp4; then
+              echo "Downloaded $(stat -c %s original.mp4) bytes"
+              if ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 original.mp4 | grep -Eq '^[0-9]+([.][0-9]+)?$'; then GOOD=1; break; fi
+            fi
+          done
+          if [ "$GOOD" -ne 1 ]; then echo "SOURCE_NOT_FOUND_OR_INVALID"; exit 2; fi
+          OUT='Отзыв Елены — дом Стамбул.mp4'
+          SIZE="$(stat -c %s original.mp4)"
+          DURATION="$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 original.mp4)"
+          echo "Duration seconds: $DURATION"
+          if [ "$SIZE" -le 20000000 ]; then
+            cp original.mp4 "$OUT"
+          else
+            VIDEO_KBPS="$(awk -v d="$DURATION" 'BEGIN {v=(18600000*8/d/1000)-64-12; if(v>700) v=700; if(v<125) v=125; printf("%d", v)}')"
+            echo "Target video kbps: $VIDEO_KBPS"
+            FILTER="fps=24,scale='min(960,iw)':'min(960,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2,format=yuv420p"
+            for rate in "$VIDEO_KBPS" 280 210 150; do
+              rm -f /tmp/elena_pass-0.log /tmp/elena_pass-0.log.mbtree
+              ffmpeg -hide_banner -loglevel error -y -i original.mp4 -vf "$FILTER" -c:v libx264 -preset fast -b:v "${rate}k" -pass 1 -passlogfile /tmp/elena_pass -an -f null /dev/null
+              ffmpeg -hide_banner -loglevel error -y -i original.mp4 -vf "$FILTER" -c:v libx264 -preset fast -b:v "${rate}k" -pass 2 -passlogfile /tmp/elena_pass -c:a aac -b:a 64k -ac 1 -movflags +faststart "$OUT"
+              echo "Encoded bytes: $(stat -c %s "$OUT")"
+              if [ "$(stat -c %s "$OUT")" -le 20000000 ]; then break; fi
+            done
+          fi
+          test "$(stat -c %s "$OUT")" -le 20000000
+          echo "FINAL_SIZE_BYTES=$(stat -c %s "$OUT")"
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 "$OUT"
+      - name: Upload finished video
+        uses: actions/upload-artifact@v4
+        with:
+          name: Elena_Stambul_Under_20MB
+          path: Отзыв Елены — дом Стамбул.mp4
+          retention-days: 7
+          if-no-files-found: error
