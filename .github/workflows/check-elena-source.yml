@@ -1,0 +1,22 @@
+name: Diagnose source of Elena testimonial
+on:
+  push:
+    branches:
+      - chatgpt/check-elena-source-20261210
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check HTTP status and size
+        shell: bash
+        run: |
+          set +e
+          echo "DNS:"
+          getent hosts moy-teply-dom.ru
+          for URL in 'https://moy-teply-dom.ru/otzyvy.html' 'https://moy-teply-dom.ru/video/big/%D0%9E%D1%82%D0%B7%D1%8B%D0%B2%20%D0%95%D0%BB%D0%B5%D0%BD%D1%8B%20%E2%80%94%20%D0%B4%D0%BE%D0%BC%20%D0%A1%D1%82%D0%B0%D0%BC%D0%B1%D1%83%D0%BB.mp4' 'https://www.moy-teply-dom.ru/video/big/%D0%9E%D1%82%D0%B7%D1%8B%D0%B2%20%D0%95%D0%BB%D0%B5%D0%BD%D1%8B%20%E2%80%94%20%D0%B4%D0%BE%D0%BC%20%D0%A1%D1%82%D0%B0%D0%BC%D0%B1%D1%83%D0%BB.mp4' 'https://moy-teply-dom.ru/video/rt/d11ae825379db968cdc3a28a6dc9b415.mp4'; do
+            echo "URL $URL"
+            curl -L -I -m 12 --connect-timeout 4 -A 'Mozilla/5.0' --silent --show-error --output /dev/null --write-out 'STATUS=%{http_code} SIZE=%{size_download} TYPE=%{content_type} IP=%{remote_ip} TIME=%{time_total}\n' "$URL"
+          done
