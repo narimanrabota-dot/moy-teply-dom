@@ -444,8 +444,8 @@
       <div id="passportFields">
       <div class="row">
         <div class="field">
-          <label for="f_passport_1">Дата рождения</label>
-          <input id="f_passport_1" name="passport_1" type="date" required max="9999-12-31" oninput="capYear(this)">
+          <label for="f_passport_1">Дата рождения (необязательно)</label>
+          <input id="f_passport_1" name="passport_1" type="date" max="9999-12-31" oninput="capYear(this)">
           <div class="hint">Выберите дату из календаря</div>
         </div>
         <div class="field">
@@ -460,8 +460,8 @@
           <div class="hint">Выберите дату из календаря</div>
         </div>
         <div class="field">
-          <label for="f_passport_4">Код подразделения</label>
-          <input id="f_passport_4" name="passport_4" required inputmode="numeric" maxlength="7" oninput="formatDivisionCode(this)" placeholder="XXX-XXX">
+          <label for="f_passport_4">Код подразделения (необязательно)</label>
+          <input id="f_passport_4" name="passport_4" inputmode="numeric" maxlength="7" oninput="formatDivisionCode(this)" placeholder="XXX-XXX">
           <div class="hint">6 цифр в формате XXX-XXX</div>
         </div>
       </div>
@@ -2998,10 +2998,10 @@ function drawRequisites(B, data) {
   const rightRows = [
     { label: "ФИО", value: data.client_fio || "", strong: true },
     { label: "Серия и номер паспорта", value: [p.series, p.number].filter(Boolean).join(" ") },
-    { label: "Дата рождения", value: p.birth_date || "" },
+    ...(p.birth_date ? [{ label: "Дата рождения", value: p.birth_date }] : []),
     { label: "Кем выдан", value: p.issued_by || "" },
     { label: "Дата выдачи", value: p.issue_date || "" },
-    { label: "Код подразделения", value: p.division_code || "" },
+    ...(p.division_code ? [{ label: "Код подразделения", value: p.division_code }] : []),
     { label: "Адрес регистрации", value: data.client_reg_address || "" },
     { label: "Адрес участка", value: data.plot_address || "" },
     { label: "Телефон", value: data.client_phone || "" },
@@ -3866,10 +3866,10 @@ ${docBodyTail}
     <b>Заказчик</b><br>
     ФИО: ${escapeHtml(data.client_fio)}<br><br>
     Паспорт (серия, номер): ${escapeHtml(passport[4] || "")}<br>
-    Дата рождения: ${escapeHtml(passport[0] || "")}<br>
+    ${passport[0] ? `Дата рождения: ${escapeHtml(passport[0])}<br>` : ""}
     Кем выдан: ${escapeHtml(passport[1] || "")}<br>
     Дата выдачи: ${escapeHtml(passport[2] || "")}<br>
-    Код подразделения: ${escapeHtml(passport[3] || "")}<br><br>
+    ${passport[3] ? `Код подразделения: ${escapeHtml(passport[3])}<br>` : ""}<br>
     Адрес регистрации: ${escapeHtml(data.client_reg_address || "")}<br><br>
     Адрес участка: ${escapeHtml(data.plot_address)}<br><br>
     Контактный телефон: ${escapeHtml(data.client_phone)}<br>
@@ -6239,6 +6239,8 @@ async function htmlToDocxBlob(html) {
     const fd = new FormData(form);
     const noPassport = fd.get("no_passport") === "on";
     const blankPass = "____________";
+    const birthDate = formatDotDate((fd.get("passport_1") || "").trim());
+    const divisionCode = (fd.get("passport_4") || "").trim();
 
     const floorPlanFile = fd.get("floor_plan");
     // Берём планировку из cropState (файл ИЛИ открытый шаблон) — обрезанную, если рамку трогали.
@@ -6284,19 +6286,19 @@ async function htmlToDocxBlob(html) {
       client_passport_lines: noPassport
         ? [blankPass, blankPass, blankPass, blankPass, blankPass]
         : [
-            formatDotDate(fd.get("passport_1").trim()),
+            birthDate,
             fd.get("passport_2").trim(),
             formatDotDate(fd.get("passport_3").trim()),
-            fd.get("passport_4").trim(),
+            divisionCode,
             `${fd.get("passport_series").trim()} ${fd.get("passport_number").trim()}`,
           ],
       client_passport: noPassport
         ? { birth_date: blankPass, issued_by: blankPass, issue_date: blankPass, division_code: blankPass, series: blankPass, number: blankPass }
         : {
-            birth_date: formatDotDate(fd.get("passport_1").trim()),
+            birth_date: birthDate,
             issued_by: fd.get("passport_2").trim(),
             issue_date: formatDotDate(fd.get("passport_3").trim()),
-            division_code: fd.get("passport_4").trim(),
+            division_code: divisionCode,
             series: fd.get("passport_series").trim(),
             number: fd.get("passport_number").trim(),
           },
@@ -6952,7 +6954,7 @@ async function htmlToDocxBlob(html) {
     const povBad = (s) => !String(s || "").trim() || /^[_\s]+$/.test(String(s));
     // Планировка может прийти и из файла, и из открытого шаблона — единый источник: cropState.dataUrl
     if (typeof cropState === "undefined" || !cropState.dataUrl) add("block","Не приложена планировка дома.");
-    if (!noPass) [["plot_address","адрес участка"],["passport_series","серия паспорта"],["passport_number","номер паспорта"],["passport_1","дата рождения"],["passport_3","дата выдачи паспорта"]].forEach(([n,l]) => { if (!raw(n).trim()) add("block","Не заполнено: " + l + "."); });
+    if (!noPass) [["plot_address","адрес участка"],["passport_series","серия паспорта"],["passport_number","номер паспорта"],["passport_3","дата выдачи паспорта"]].forEach(([n,l]) => { if (!raw(n).trim()) add("block","Не заполнено: " + l + "."); });
 
     // Суммы. type="number" пропускает «1.5»/«1e5» — parseInt их портит, поэтому
     // строго требуем целое число рублей (иначе блок и не считаем ниже — без ложного каскада).
@@ -7387,7 +7389,7 @@ async function htmlToDocxBlob(html) {
 
     <div class="dk-card b">
       <p class="dk-q">Смета, планировка, паспорт — на месте? <span class="dk-lv dk-block">block</span></p>
-      <dl class="dk-fld"><dt>Что</dt><dd>Смета п.4.1 не пуста; файл планировки приложен; если галочка «без паспорта» не стоит — заполнены адрес участка, серия, номер, дата рождения и выдачи.</dd></dl>
+      <dl class="dk-fld"><dt>Что</dt><dd>Нужны смета (п. 4.1) и файл планировки. Если не выбрано «Без паспортных данных», укажите адрес участка, серию, номер и дату выдачи паспорта. Дату рождения и код подразделения можно пропустить. Если оставить поле пустым, соответствующей строки в договоре не будет.</dd></dl>
       <dl class="dk-fld why"><dt>Почему</dt><dd>Смета и планировка — предмет договора. Без них спор в суде проигран.</dd></dl>
       <dl class="dk-fld"><dt>Где ошибётся</dt><dd>Планировку проверяет только «есть файл». <b>Важный баг:</b> заказ из шаблона показывает превью планировки, но файл в договор не вставится — приложите заново.</dd></dl>
     </div>
@@ -7443,7 +7445,8 @@ async function htmlToDocxBlob(html) {
         <tr><td>Телефон — число цифр</td><td>не 10–11</td><td><span class="dk-lv dk-high">high</span></td></tr>
         <tr><td>E-mail неверный формат</td><td>без x@y.z</td><td><span class="dk-lv dk-high">high</span></td></tr>
         <tr><td>Серия / номер паспорта</td><td>не 4 / не 6 цифр</td><td><span class="dk-lv dk-high">high</span></td></tr>
-        <tr><td>Серия/номер из нулей, код подр., «Кем выдан» пусто</td><td>—</td><td><span class="dk-lv dk-mid">mid</span></td></tr>
+        <tr><td>Код подразделения, если указан</td><td>формат отличается от XXX-XXX</td><td><span class="dk-lv dk-mid">mid</span></td></tr>
+        <tr><td>Серия/номер из нулей, «Кем выдан» пусто</td><td>—</td><td><span class="dk-lv dk-mid">mid</span></td></tr>
       </tbody></table></div>
       <dl class="dk-fld why"><dt>Почему</dt><dd>Форма — для <b>физлица</b>: «ООО» в ФИО = взяли не ту форму. Серия/номер — жёсткие форматы паспорта РФ.</dd></dl>
       <dl class="dk-fld"><dt>Где ошибётся</dt><dd>Телефон проверяет только количество цифр (10–11), не «начинается с 7/8/9».</dd></dl>
