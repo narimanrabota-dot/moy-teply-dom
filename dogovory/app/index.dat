@@ -656,12 +656,12 @@
       </div>
 
       <div id="optTpl" class="opt-panel" style="display:none;">
-        <div class="hint" style="margin-bottom:10px;">Шаблоны сохраняются внутри программы (в этом браузере). Можно вернуться к заполненному договору позже и внести правки.</div>
+        <div class="hint" style="margin-bottom:10px;">Шаблоны с планировками и фото хранятся в этом браузере под вашим кодом входа. Очистка данных сайта удалит их.</div>
         <div class="actions-inline" style="display:flex;gap:14px;flex-wrap:wrap;">
           <button type="button" onclick="saveTemplateToStorage()" style="flex:1;min-width:160px;background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px;font-size:14px;font-weight:600;color:var(--dark);cursor:pointer;">Сохранить как шаблон</button>
           <button type="button" id="toggleTemplatesBtn" onclick="toggleTemplatesList()" style="flex:1;min-width:160px;background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px;font-size:14px;font-weight:600;color:var(--dark);cursor:pointer;">Показать сохранённые</button>
         </div>
-        <div id="templatesList" style="margin-top:14px;display:none;"></div>
+        <div id="templatesList" style="margin-top:14px;display:none;max-height:45vh;overflow-y:auto;"></div>
       </div>
 
       <div id="optFac" class="opt-panel" style="display:none;">
@@ -695,7 +695,7 @@
 
     <div style="margin-top:10px;text-align:center;opacity:.6;">
       <label style="display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--gray);cursor:pointer;user-select:none;">
-        <input type="checkbox" onchange="this.checked=false; if(confirm('Заполнить форму тестовыми данными? Текущие значения полей будут заменены.')) fillTestData();" style="width:12px !important;height:12px !important;min-width:12px !important;">
+        <input type="checkbox" onchange="if (!this.checked) return; this.checked=false; if(confirm('Заполнить форму тестовыми данными? Текущие значения полей будут заменены.')) fillTestData();" style="width:12px !important;height:12px !important;min-width:12px !important;">
         заполнить тестовыми данными
       </label>
     </div>
@@ -5067,7 +5067,11 @@ async function htmlToDocxBlob(html) {
     if (pins.length === 0 || !pins.includes(h)) {
       // Новый код — регистрируем сотрудника
       pins.push(h);
-      writePins(pins);
+      try { writePins(pins); }
+      catch (err) {
+        msg.textContent = "Не удалось сохранить новый код. Войдите по прежнему коду, чтобы перенести шаблоны и освободить место.";
+        return;
+      }
       enterApp(h);
       return;
     }
@@ -5127,7 +5131,9 @@ async function htmlToDocxBlob(html) {
     const st = document.getElementById("status");
     if (st) { st.textContent = ""; st.className = ""; }
     const tl = document.getElementById("templatesList");
-    if (tl) tl.style.display = "none";  // список сворачиваем
+    if (tl) { tl.style.display = "none"; tl.replaceChildren(); }
+    templateHeaders = [];
+    updateToggleBtnLabel();
 
     if (typeof updateHints === "function") updateHints();
     if (typeof updateSubmitState === "function") updateSubmitState();
@@ -5137,7 +5143,8 @@ async function htmlToDocxBlob(html) {
     // Сначала стираем всё, что осталось от предыдущего сотрудника
     resetWorkspace();
     currentUser = userHash;
-    localStorage.setItem(SESSION_KEY, userHash);
+    // При заполненном localStorage вход всё равно должен запустить перенос шаблонов.
+    try { localStorage.setItem(SESSION_KEY, userHash); } catch (err) { /* только текущая вкладка */ }
     A11Y.close(document.getElementById("authScreen"));
     document.getElementById("authScreen").style.display = "none";
     const label = document.getElementById("currentUserLabel");
@@ -6008,24 +6015,100 @@ async function htmlToDocxBlob(html) {
   form.addEventListener("input", updateHints);
   form.addEventListener("change", updateHints);
 
-  // === Шаблоны договоров: хранение внутри программы (localStorage) ===
-  // Ключ привязан к текущему пользователю — у каждого свои шаблоны.
+  // В IndexedDB по ключу сотрудника лежит только список, по [ключ, id] — форма с фото.
+  // Открытие списка и сохранение одного договора не загружают все изображения.
   function tplStoreKey() {
     return "marsel_contract_templates__" + (currentUser || "guest");
   }
 
-  function readTemplates() {
-    try { return JSON.parse(localStorage.getItem(tplStoreKey()) || "[]"); }
-    catch (e) { return []; }
-  }
-  function writeTemplates(list, silent) {
-    try { localStorage.setItem(tplStoreKey(), JSON.stringify(list)); return true; }
-    catch (e) {
-      // В тихом режиме (автосохранение после скачивания) не затираем «Готово!» красной ошибкой.
-      if (silent) console.warn("Шаблон не сохранён: хранилище переполнено (фото слишком большие).");
-      else setStatus("Не удалось сохранить шаблон (хранилище переполнено — уменьшите фото).", "error");
-      return false;
+  let templateHeaders = [];
+  let templateDbPromise;
+  function openTemplateDb() {
+    if (!templateDbPromise) {
+      templateDbPromise = new Promise((resolve, reject) => {
+        const request = indexedDB.open("marsel_contract_templates", 1);
+        request.onupgradeneeded = () => request.result.createObjectStore("templates");
+        request.onerror = () => reject(request.error);
+        request.onblocked = () => reject(new Error("База шаблонов занята другой вкладкой"));
+        request.onsuccess = () => {
+          const db = request.result;
+          db.onversionchange = () => { db.close(); templateDbPromise = null; };
+          db.onclose = () => { templateDbPromise = null; };
+          resolve(db);
+        };
+      }).catch(err => { templateDbPromise = null; throw err; });
     }
+    return templateDbPromise;
+  }
+
+  // Читаем список и меняем его вместе с формой в одной транзакции, в том числе
+  // при работе в двух вкладках. Успех — только после фиксации всей транзакции.
+  function templateTransaction(db, owner, mode, action) {
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction("templates", mode);
+      const store = tx.objectStore("templates");
+      const request = store.get(owner);
+      let result;
+      tx.oncomplete = () => resolve(result);
+      tx.onabort = () => reject(tx.error || new Error("Запись шаблонов прервана"));
+      request.onsuccess = () => {
+        try {
+          const list = request.result || [];
+          result = action(list, store);
+          if (mode === "readwrite") store.put(list, owner);
+        } catch (err) {
+          tx.abort();
+          reject(err);
+        }
+      };
+    });
+  }
+
+  function parseLegacyTemplates(raw) {
+    const list = JSON.parse(raw);
+    if (!Array.isArray(list) || list.some(t => !t || !t.id || !t.data || typeof t.data !== "object")) {
+      throw new Error("Не удалось прочитать старые шаблоны");
+    }
+    return list;
+  }
+
+  async function withTemplates(owner, mode, action) {
+    const db = await openTemplateDb();
+    const raw = localStorage.getItem(owner);
+    if (raw !== null) {
+      await templateTransaction(db, owner, "readwrite", (list, store) => {
+        if (localStorage.getItem(owner) !== raw) return; // другую вкладку уже обновили
+        const imported = new Set(list.map(t => t.id));
+        for (const { id, label, savedAt, data } of parseLegacyTemplates(raw)) {
+          const number = (data.contract_number || "").trim();
+          if (!imported.has(id)) {
+            store.add(data, [owner, id]);
+            list.push({ id, label, savedAt, number });
+            continue;
+          }
+          // При повторном переносе не дублируем те же данные. Если менеджер
+          // изменил шаблон в старой вкладке, сохраняем обе версии.
+          const previous = store.get([owner, id]);
+          previous.onsuccess = () => {
+            if (JSON.stringify(previous.result) === JSON.stringify(data)) return;
+            const copyId = crypto.randomUUID();
+            store.add(data, [owner, copyId]);
+            list.push({ id: copyId, label: label + " (копия из старой вкладки)", savedAt, number });
+            store.put(list, owner);
+          };
+        }
+      });
+      // Не удаляем исходную копию при сбое или если старая вкладка её изменила.
+      if (localStorage.getItem(owner) === raw) localStorage.removeItem(owner);
+    }
+    return templateTransaction(db, owner, mode, action);
+  }
+
+  function templateError(err, message) {
+    const reason = err.name === "QuotaExceededError"
+      ? "Не хватает места. Освободите место на устройстве и повторите попытку."
+      : "Проверьте, разрешено ли браузеру хранить данные сайта, и повторите попытку.";
+    return message + " " + reason + " Не очищайте данные сайта.";
   }
 
   // Версия схемы данных формы. Повышайте при НЕсовместимом изменении полей
@@ -6057,79 +6140,80 @@ async function htmlToDocxBlob(html) {
     return data;
   }
 
-  function saveTemplateToStorage(silent) {
-    const data = collectTemplateData();
+  function templateSnapshot() {
+    return { owner: tplStoreKey(), data: collectTemplateData() };
+  }
+
+  async function saveTemplateToStorage(silent = false, snapshot = templateSnapshot()) {
+    const { owner, data } = snapshot;
     const fio = (data.client_fio || "").trim() || "Без имени";
-    const cnum = (data.contract_number || "").trim();
-    const label = cnum ? `${fio} (№ ${cnum})` : fio;
-    let list = readTemplates();
-
-    // Если шаблон с таким же номером договора уже есть — перезаписываем его
-    // (не плодим дубликаты). Сравниваем по номеру договора.
-    let overwritten = false;
-    if (cnum) {
-      const existingIdx = list.findIndex((t) => ((t.data && t.data.contract_number) || "").trim() === cnum);
-      if (existingIdx !== -1) {
-        list[existingIdx] = {
-          id: list[existingIdx].id,
-          label,
-          savedAt: new Date().toLocaleString("ru-RU"),
-          data,
-        };
-        overwritten = true;
-      }
-    }
-
-    if (!overwritten) {
-      list.unshift({
-        id: Date.now().toString(),
-        label,
-        savedAt: new Date().toLocaleString("ru-RU"),
-        data,
+    const number = (data.contract_number || "").trim();
+    const label = number ? `${fio} (№ ${number})` : fio;
+    if (!silent) setStatus("Сохраняю шаблон…", "");
+    try {
+      const { list, overwritten } = await withTemplates(owner, "readwrite", (list, store) => {
+        // Без номера каждый раз создаём новый шаблон.
+        const index = number ? list.findIndex(t => t.number === number) : -1;
+        const id = index < 0 ? crypto.randomUUID() : list[index].id;
+        const header = { id, label, number, savedAt: new Date().toLocaleString("ru-RU") };
+        if (index < 0) list.unshift(header);
+        else list[index] = header;
+        store.put(data, [owner, id]);
+        return { list, overwritten: index >= 0 };
       });
-    }
-
-    if (writeTemplates(list, silent)) {
-      renderTemplatesList();
-      if (silent) {
-        // Автосохранение при скачивании договора — без шума в статусе и без раскрытия списка.
-        updateToggleBtnLabel();
-        return;
+      if (owner !== tplStoreKey()) return;
+      if (!silent) {
+        const wrap = document.getElementById("templatesList");
+        wrap.style.display = "block";
+        if (!overwritten) wrap.scrollTop = 0;
       }
-      // раскрываем список, чтобы менеджер сразу увидел сохранённый шаблон
-      document.getElementById("templatesList").style.display = "block";
-      updateToggleBtnLabel(true);
-      setStatus(
-        overwritten
-          ? `Шаблон «${label}» обновлён (перезаписан старый с тем же номером договора).`
-          : `Шаблон «${label}» сохранён внутри программы.`,
-        "ok"
-      );
+      showTemplateHeaders(list);
+      if (!silent) setStatus(overwritten
+        ? `Шаблон «${label}» обновлён (перезаписан старый с тем же номером договора).`
+        : `Шаблон «${label}» сохранён внутри программы.`, "ok");
+    } catch (err) {
+      if (owner !== tplStoreKey()) return;
+      const msg = silent ? statusEl.textContent + " Шаблон не сохранён автоматически." : "Не удалось сохранить шаблон.";
+      setStatus(templateError(err, msg), "error");
     }
   }
 
   function toggleTemplatesList() {
     const wrap = document.getElementById("templatesList");
-    const btn = document.getElementById("toggleTemplatesBtn");
     const isHidden = wrap.style.display === "none";
     wrap.style.display = isHidden ? "block" : "none";
-    updateToggleBtnLabel(isHidden);
+    updateToggleBtnLabel();
+    if (isHidden) renderTemplatesList(); // могли изменить в другой вкладке
   }
 
-  function updateToggleBtnLabel(isOpen) {
+  function updateToggleBtnLabel() {
     const btn = document.getElementById("toggleTemplatesBtn");
     if (!btn) return;
-    const count = readTemplates().length;
-    const wrap = document.getElementById("templatesList");
-    const open = isOpen !== undefined ? isOpen : (wrap.style.display !== "none");
+    const count = templateHeaders.length;
+    const open = document.getElementById("templatesList").style.display !== "none";
     btn.textContent = open ? `Скрыть список (${count})` : `Показать сохранённые (${count})`;
     btn.setAttribute("aria-expanded", open ? "true" : "false");
   }
 
-  function renderTemplatesList() {
+  async function renderTemplatesList() {
+    const owner = tplStoreKey();
+    try {
+      const list = await withTemplates(owner, "readonly", list => list);
+      if (owner === tplStoreKey()) showTemplateHeaders(list);
+    } catch (err) {
+      if (owner !== tplStoreKey()) return;
+      // При недоступной базе старые шаблоны всё ещё можно открыть.
+      try {
+        const old = parseLegacyTemplates(localStorage.getItem(owner));
+        showTemplateHeaders(old.map(({ id, label, savedAt }) => ({ id, label, savedAt })));
+      } catch (_) { /* Не подменяем ошибку чтения пустым списком. */ }
+      setStatus(templateError(err, "Хранилище шаблонов недоступно."), "error");
+    }
+  }
+
+  function showTemplateHeaders(list) {
+    templateHeaders = list;
     const wrap = document.getElementById("templatesList");
-    if (!wrap) return;
-    const list = readTemplates();
     if (!list.length) {
       wrap.innerHTML = `<div class="hint" style="margin:0;">Сохранённых шаблонов пока нет.</div>`;
       updateToggleBtnLabel();
@@ -6138,35 +6222,64 @@ async function htmlToDocxBlob(html) {
     wrap.innerHTML = list.map((t) => `
       <div style="display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;">
         <div style="flex:1;min-width:0;">
-          <div style="font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${t.label}</div>
-          <div style="font-size:11px;color:var(--gray);">Сохранён: ${t.savedAt}</div>
+          <div style="font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(t.label)}</div>
+          <div style="font-size:11px;color:var(--gray);">Сохранён: ${escapeHtml(t.savedAt)}</div>
         </div>
-        <button type="button" onclick="applyTemplate('${t.id}')" style="background:var(--orange);color:#fff;border:none;border-radius:8px;padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;">Открыть</button>
-        <button type="button" onclick="deleteTemplate('${t.id}')" title="Удалить шаблон" aria-label="Удалить шаблон «${escapeHtml(t.label || '')}»" style="background:#fff;border:1px solid #e5a0a0;color:#c0392b;border-radius:8px;padding:8px 10px;font-size:15px;cursor:pointer;">🗑</button>
+        <button type="button" data-id="${escapeHtml(t.id)}" onclick="applyTemplate(this.dataset.id)" style="background:var(--orange);color:#fff;border:none;border-radius:8px;padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;">Открыть</button>
+        <button type="button" data-id="${escapeHtml(t.id)}" onclick="deleteTemplate(this.dataset.id)" title="Удалить шаблон" aria-label="Удалить шаблон «${escapeHtml(t.label || '')}»" style="background:#fff;border:1px solid #e5a0a0;color:#c0392b;border-radius:8px;padding:8px 10px;font-size:15px;cursor:pointer;">🗑</button>
       </div>`).join("");
     updateToggleBtnLabel();
   }
 
-  function applyTemplate(id) {
-    const list = readTemplates();
-    const entry = list.find((t) => t.id === id);
-    if (!entry) return;
-    restoreTemplateData(entry.data);
+  async function applyTemplate(id) {
+    const owner = tplStoreKey();
+    let entry, data;
+    try {
+      const result = await withTemplates(owner, "readonly", (list, store) => ({
+        entry: list.find(t => t.id === id), request: store.get([owner, id])
+      }));
+      entry = result.entry;
+      data = result.request.result;
+    } catch (err) {
+      if (owner !== tplStoreKey()) return;
+      try {
+        entry = parseLegacyTemplates(localStorage.getItem(owner)).find(t => t.id === id);
+        data = entry.data;
+      } catch (_) {
+        setStatus(templateError(err, "Не удалось открыть шаблон."), "error");
+        return;
+      }
+    }
+    if (owner !== tplStoreKey()) return;
+    if (!entry || !data) {
+      setStatus("Шаблон не найден. Проверьте список сохранённых.", "error");
+      await renderTemplatesList();
+      return;
+    }
+    restoreTemplateData(data);
     const warn = restoreTemplateData._lastWarning;
     if (warn) setStatus(`Шаблон «${entry.label}» открыт. ${warn}`, "error");
     else setStatus(`Шаблон «${entry.label}» открыт. Можно вносить правки.`, "ok");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function deleteTemplate(id) {
-    let list = readTemplates();
-    const entry = list.find((t) => t.id === id);
-    if (!entry) return;
-    if (!confirm(`Удалить шаблон «${entry.label}»? Это действие нельзя отменить.`)) return;
-    list = list.filter((t) => t.id !== id);
-    writeTemplates(list);
-    renderTemplatesList();
-    setStatus("Шаблон удалён.", "ok");
+  async function deleteTemplate(id) {
+    const owner = tplStoreKey();
+    const entry = templateHeaders.find(t => t.id === id);
+    if (!entry || !confirm(`Удалить шаблон «${entry.label}»? Это действие нельзя отменить.`)) return;
+    try {
+      const list = await withTemplates(owner, "readwrite", (list, store) => {
+        const index = list.findIndex(t => t.id === id);
+        if (index >= 0) list.splice(index, 1);
+        store.delete([owner, id]);
+        return list;
+      });
+      if (owner !== tplStoreKey()) return;
+      showTemplateHeaders(list);
+      setStatus("Шаблон удалён.", "ok");
+    } catch (err) {
+      if (owner === tplStoreKey()) setStatus(templateError(err, "Не удалось удалить шаблон."), "error");
+    }
   }
 
   function restoreTemplateData(data) {
@@ -6680,6 +6793,7 @@ async function htmlToDocxBlob(html) {
 
   // Генерируем договор, качаем на ПК, автосохраняем шаблон, открываем окно вложений.
   async function doCreateOrder(data) {
+    const snapshot = templateSnapshot();
     const btn = document.getElementById("createOrderBtn");
     const lbl = btn.textContent; btn.disabled = true; btn.textContent = "Готовлю договор…";
     statusEl.className = ""; statusEl.textContent = "Готовлю договор (Word и PDF)…";
@@ -6691,8 +6805,9 @@ async function htmlToDocxBlob(html) {
       const DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
       downloadBlob(docxBlob, `Договор № ${num} - ${fio}.docx`, DOCX_MIME);
       setTimeout(() => downloadBlob(pdfBytes, `Договор № ${num} - ${fio}.pdf`, "application/pdf"), 400);
-      try { saveTemplateToStorage(true); } catch (e) {}
       statusEl.className = "ok"; statusEl.textContent = "Договор скачан на компьютер. Заполните вложения для Яндекс.Диска.";
+      await saveTemplateToStorage(true, snapshot);
+      if (snapshot.owner !== tplStoreKey()) return;
       await openOrderModal(data, docxBlob, new Blob([pdfBytes], { type: "application/pdf" }));
     } catch (e) {
       statusEl.className = "error"; statusEl.textContent = "Ошибка: " + e.message;
@@ -7091,6 +7206,7 @@ async function htmlToDocxBlob(html) {
   }
 
   async function runGeneration(data) {
+    const snapshot = templateSnapshot();
     try { const s = JSON.parse(localStorage.getItem("marsel_issued_nums") || "[]"); const nn = (data.contract_number || "").trim(); if (nn && !s.includes(nn)) { s.unshift(nn); localStorage.setItem("marsel_issued_nums", JSON.stringify(s.slice(0, 500))); } } catch (e) {}
     statusEl.className = "";
     statusEl.textContent = "";
@@ -7130,8 +7246,8 @@ async function htmlToDocxBlob(html) {
         statusEl.textContent = "Готово! Договор скачан двумя файлами: Word (.docx) и PDF.";
       }
 
-      // Автосохранение шаблона: договор всегда остаётся заполненным в «Сохранённых».
-      try { saveTemplateToStorage(true); } catch (e) {}
+      // Сохраняем именно ту форму, с которой началось формирование договора.
+      await saveTemplateToStorage(true, snapshot);
     } catch (err) {
       console.error(err);
       statusEl.className = "error";
@@ -7358,7 +7474,7 @@ async function htmlToDocxBlob(html) {
 │   └─ замечаний ноль? ──── да → <span class="y">окно не показывается</span>, генерация сразу
 │
 ├─ <b>Генерация</b> договора (Word + PDF) → скачивание на ПК
-│   └─ тихо: сохранить/перезаписать шаблон; записать номер в «выданные»
+│   └─ сохранить шаблон автоматически, при ошибке показать предупреждение
 │
 └─ если нажата ЗЕЛЁНАЯ «Создать заказ»:
     ├─ <b>Окно вложений.</b> Диск: папка «№ N» уже есть?
@@ -7391,7 +7507,7 @@ async function htmlToDocxBlob(html) {
       <p class="dk-q">Смета, планировка, паспорт — на месте? <span class="dk-lv dk-block">block</span></p>
       <dl class="dk-fld"><dt>Что</dt><dd>Нужны смета (п. 4.1) и файл планировки. Если не выбрано «Без паспортных данных», укажите адрес участка, серию, номер и дату выдачи паспорта. Дату рождения и код подразделения можно пропустить. Если оставить поле пустым, соответствующей строки в договоре не будет.</dd></dl>
       <dl class="dk-fld why"><dt>Почему</dt><dd>Смета и планировка — предмет договора. Без них спор в суде проигран.</dd></dl>
-      <dl class="dk-fld"><dt>Где ошибётся</dt><dd>Планировку проверяет только «есть файл». <b>Важный баг:</b> заказ из шаблона показывает превью планировки, но файл в договор не вставится — приложите заново.</dd></dl>
+      <dl class="dk-fld"><dt>Планировка</dt><dd>Программа берёт изображение из файла или открытого шаблона. Перед скачиванием проверьте, что на превью нужный план.</dd></dl>
     </div>
 
     <div class="dk-card b">
@@ -7544,8 +7660,8 @@ async function htmlToDocxBlob(html) {
     </div>
     <div class="dk-card n">
       <p class="dk-q">Перезаписать шаблон или создать новый?</p>
-      <dl class="dk-fld"><dt>Условие</dt><dd>Есть шаблон с <b>тем же номером</b> → перезапись. При <b>любом</b> скачивании договора шаблон сохраняется тихо.</dd></dl>
-      <dl class="dk-fld"><dt>Где ошибётся</dt><dd>Пустой номер → плодятся «Без имени». Крупные фото переполняют память браузера (~5 МБ) → сохранение молча сорвётся. <b>Баг:</b> план из шаблона в договор не вставляется — приложите заново.</dd></dl>
+      <dl class="dk-fld"><dt>Номер договора</dt><dd>Если номер совпадает, программа обновляет существующий шаблон. Без номера каждый раз создаётся новый. При скачивании договора и создании заказа шаблон сохраняется автоматически.</dd></dl>
+      <dl class="dk-fld"><dt>Хранение</dt><dd>Шаблоны с фото и планировками хранятся в этом браузере в IndexedDB. При входе под прежним кодом программа автоматически переносит старые шаблоны. Если сохранение не удалось, появится предупреждение. Не очищайте данные сайта.</dd></dl>
     </div>
     <div class="dk-card n">
       <p class="dk-q">Факсимиле и обрезка планировки</p>
@@ -7598,10 +7714,10 @@ async function htmlToDocxBlob(html) {
       <tr><td>Двухэтажный дом, цена «за м²» выше нормы</td><td><span class="dk-lv dk-high">high</span> — ложная тревога: площадь без этажей. Подтвердите.</td></tr>
       <tr><td>Два менеджера в одну минуту</td><td>Оба получат один номер (закрепляется при заливке). Риск мал, но есть.</td></tr>
       <tr><td>Нет интернета</td><td>Договор на ПК будет, авто-номер и заливка — нет.</td></tr>
-      <tr><td>Заказ из шаблона, видна планировка</td><td><b>Баг:</b> файл в договор не вставится. Приложите заново.</td></tr>
+      <tr><td>Заказ из шаблона, видна планировка</td><td>В PDF попадёт сохранённая планировка. В Word останется ссылка на приложение. Вложения для Яндекс.Диска выбираются отдельно.</td></tr>
       <tr><td>HEIC-фото с айфона</td><td>Если браузер не декодирует — зальётся как .heic. Лучше конвертировать заранее.</td></tr>
       <tr><td>Опечатка в коде входа</td><td>Пустая новая «вселенная» — покажется, что шаблоны пропали.</td></tr>
-      <tr><td>Крупные фото в шаблоне</td><td>Память браузера переполнится, автосохранение молча сорвётся.</td></tr>
+      <tr><td>Не удалось сохранить шаблон</td><td>Оставьте форму открытой, проверьте свободное место на устройстве и разрешение браузера хранить данные сайта. Затем повторите сохранение.</td></tr>
       <tr><td>Файл &gt; 110 МБ</td><td>Окно пропустит, сервер отклонит → вечное «не долилось». Уменьшите.</td></tr>
       <tr><td>Пересохранение без планировки</td><td>Старая планировка на Диске остаётся.</td></tr>
       <tr><td>Часть файлов не долетела</td><td>«Залито X из N» + «Долить недостающее».</td></tr>
