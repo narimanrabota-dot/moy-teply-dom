@@ -8,19 +8,51 @@ header("X-Content-Type-Options: nosniff");
 header("X-Frame-Options: DENY");
 header("Cross-Origin-Opener-Policy: same-origin");
 header("Cross-Origin-Resource-Policy: same-origin");
-header("Content-Security-Policy: default-src 'none'; script-src 'sha256-iVaDy/eF/bGUYxDwwXIKl6OsjGqcNyQm1ZzpB84yOtU=' 'sha256-4VEy4kKgRSb3VeQZIZJ1WlQLQf0HItORjmnhEt0iwdo=' 'sha256-uMOHMc7Yp8VjxQLfZMVNLFXxa7dTnettrRJVtUJ2lAU='; style-src 'sha256-x6vZZk71U9Vr5SEd5ij4rCw2Y68ZhK5JktJ3KLY55GA='; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'");
+header("Content-Security-Policy: default-src 'none'; script-src 'sha256-sXaI11dGmVJ7Ja292lG249cXT5Bs1UOAb0OMjHHqHtA=' 'sha256-4VEy4kKgRSb3VeQZIZJ1WlQLQf0HItORjmnhEt0iwdo=' 'sha256-qYxdvk6pmJlxf0vsB305ja5c6+YfFrQb3XKfho+66LQ='; style-src 'sha256-x6vZZk71U9Vr5SEd5ij4rCw2Y68ZhK5JktJ3KLY55GA='; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'");
 function refuseProfileReader(): never {
     http_response_code(403);
     header('Content-Type: text/plain; charset=utf-8');
-    echo 'Проверка недоступна. Вставьте адрес страницы в адресную строку прежнего браузера. Если ошибка повторится, сообщите руководителю. Не очищайте данные.';
+    echo 'Проверка недоступна. Убедитесь, что «Договоры» уже открыты в этом браузере под вашим кодом. Сохраните изменения. Не закрывайте договор и не очищайте данные.';
+    exit;
+}
+// A link opened from a chat can have an external initiator even after login.
+// The first request remains denied. This static page has no script, automatic
+// navigation, session creation, reader code, user input or profile information.
+function showProfileEntry(): never {
+    http_response_code(403);
+    header('Content-Type: text/html; charset=utf-8');
+    header("Content-Security-Policy: default-src 'none'; script-src 'none'; style-src 'sha256-x6vZZk71U9Vr5SEd5ij4rCw2Y68ZhK5JktJ3KLY55GA='; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'");
+    echo <<<'ENTRY'
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Договоры · Начало проверки</title><style>
+*{box-sizing:border-box}body{margin:8vh auto;padding:0 20px;max-width:680px;background:#f4f7fb;color:#173351;font:16px/1.5 system-ui}
+main{background:white;border:1px solid #d5e0ec;padding:clamp(16px,4vw,36px);border-radius:16px}h1{font-size:24px;margin:0}
+p{margin:12px 0}label{display:block;font-weight:600;margin:16px 0 5px}
+input,button{padding:10px 12px;font:inherit;border:1px solid #9db4cc;border-radius:8px;color:inherit;background:white}
+input,textarea{width:100%}button{cursor:pointer;font-size:15px;margin:6px 6px 0 0;max-width:100%}
+textarea{font:14px/1.45 system-ui;color:inherit;padding:10px;border:1px solid #9db4cc;border-radius:8px;resize:vertical}
+#localCode{width:90px;letter-spacing:4px}small{display:block;color:#434f61;margin:8px 0}
+#save{background:#145ba4;color:white;border-color:#145ba4}button:disabled{opacity:.55}
+output{display:block;white-space:pre-line;margin-top:18px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
+[hidden]{display:none!important}
+</style></head>
+<body><main><h1>Проверка шаблонов</h1>
+<p>Вы открыли ссылку извне. Продолжите проверку на сайте «Договоры» в том браузере, где обычно работаете.</p>
+<p><a href="/dogovory/profile-check.php">Перейти к проверке</a></p>
+<small>Оставьте договор открытым. На этом шаге данные ещё не проверялись.</small>
+</main></body></html>
+ENTRY;
     exit;
 }
 try {
     if (($_SERVER['HTTPS']??'')!=='on' || ($_SERVER['HTTP_HOST']??'')!=='moy-teply-dom.ru' ||
         ($_SERVER['REQUEST_METHOD']??'')!=='GET' || ($_SERVER['REQUEST_URI']??'')!=='/dogovory/profile-check.php' ||
         ($_SERVER['HTTP_SEC_FETCH_DEST']??'')!=='document' || ($_SERVER['HTTP_SEC_FETCH_MODE']??'')!=='navigate' ||
-        !in_array($_SERVER['HTTP_SEC_FETCH_SITE']??'',['same-origin','none'],true) ||
         $_GET || $_POST || $_FILES || (int)($_SERVER['CONTENT_LENGTH']??0)!==0) refuseProfileReader();
+    $site=$_SERVER['HTTP_SEC_FETCH_SITE']??'';
+    if (in_array($site,['cross-site','same-site'],true)) showProfileEntry();
+    if (!in_array($site,['same-origin','none'],true)) refuseProfileReader();
     $doc=rtrim($_SERVER['DOCUMENT_ROOT']??'','/');
     if (!$doc || realpath($doc)!==$doc || __FILE__!==$doc.'/dogovory/profile-check.php') refuseProfileReader();
     $private=dirname($doc,2).'/dogovory-data';
@@ -36,7 +68,7 @@ header('Content-Type: text/html; charset=utf-8');
 ?><!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iVaDy/eF/bGUYxDwwXIKl6OsjGqcNyQm1ZzpB84yOtU=' 'sha256-4VEy4kKgRSb3VeQZIZJ1WlQLQf0HItORjmnhEt0iwdo=' 'sha256-uMOHMc7Yp8VjxQLfZMVNLFXxa7dTnettrRJVtUJ2lAU='; style-src 'sha256-x6vZZk71U9Vr5SEd5ij4rCw2Y68ZhK5JktJ3KLY55GA='; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sXaI11dGmVJ7Ja292lG249cXT5Bs1UOAb0OMjHHqHtA=' 'sha256-4VEy4kKgRSb3VeQZIZJ1WlQLQf0HItORjmnhEt0iwdo=' 'sha256-qYxdvk6pmJlxf0vsB305ja5c6+YfFrQb3XKfho+66LQ='; style-src 'sha256-x6vZZk71U9Vr5SEd5ij4rCw2Y68ZhK5JktJ3KLY55GA='; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <title>Договоры · Проверка копии</title>
 <style>
 *{box-sizing:border-box}body{margin:8vh auto;padding:0 20px;max-width:680px;background:#f4f7fb;color:#173351;font:16px/1.5 system-ui}
@@ -51,7 +83,8 @@ output{display:block;white-space:pre-line;margin-top:18px}pre{white-space:pre-wr
 [hidden]{display:none!important}
 </style></head>
 <body><main><h1>Проверка шаблонов</h1>
-<p id="intro">Сначала сохраните открытый договор и закройте другие вкладки с договорами. Убедитесь, что выбран ваш профиль. Исходные данные останутся в браузере.</p>
+<p id="intro"><strong>Оставьте вкладку с договором открытой.</strong> Если есть несохранённые изменения или идёт отправка, отложите проверку. Если пропали шаблоны, ничего не записывайте поверх них и сообщите руководителю.</p>
+<p id="checkHelp">Для проверки нужен тот же компьютер и профиль браузера. Пока идёт проверка, не меняйте договоры. Данные останутся у вас.</p>
 <section id="choose" hidden>
 <label for="localCode">Ваш прежний трёхзначный код</label>
 <input id="localCode" type="password" maxlength="3" inputmode="numeric" autocomplete="off" spellcheck="false">
@@ -125,15 +158,28 @@ window.addEventListener("storage",e=>{
 let connection;
 async function openTemplateDb(){
   if(connection)return Promise.resolve(connection);
-  if(!isolatedCopy && indexedDB.databases &&
+  const canList=typeof indexedDB.databases==="function";
+  if(!isolatedCopy && canList &&
     !(await indexedDB.databases()).some(db=>db.name==="marsel_contract_templates")) return null;
   return new Promise((resolve,reject)=>{
     const request=indexedDB.open("marsel_contract_templates",1);
-    request.onupgradeneeded=()=>{
+    let cancelledEmptyCreation=false;
+    request.onupgradeneeded=event=>{
+      // Если перечень баз недоступен, только эта попытка создать новую
+      // пустую базу доказывает её отсутствие. Не оставляем её на устройстве.
+      cancelledEmptyCreation=!isolatedCopy&&!canList&&event.oldVersion===0&&
+        event.newVersion===1&&request.result.objectStoreNames.length===0;
       request.transaction.abort();
     };
-    request.onblocked=()=>reject(new Error("База занята. Закройте другие вкладки с договорами."));
-    request.onerror=()=>reject(new Error("Хранилище не найдено или недоступно. Проверьте прежний браузер и профиль."));
+    request.onblocked=()=>reject(new Error("Хранилище занято. Оставьте договор открытым. Дождитесь окончания сохранения и повторите проверку. Если это не помогло, сообщите руководителю."));
+    request.onerror=event=>{
+      if(cancelledEmptyCreation&&request.error?.name==="AbortError"){
+        event.preventDefault();
+        resolve(null);
+        return;
+      }
+      reject(new Error("Хранилище не найдено или недоступно. Проверьте прежний браузер и профиль."));
+    };
     request.onsuccess=()=>{
       connection=request.result;
       connection.onversionchange=()=>{connection.close();connection=null;};
@@ -572,6 +618,7 @@ const ProfileCopy = (() => {
     ui("save").hidden=true;
     ui("backup").hidden=!isolatedCopy||!currentUser;
     if(isolatedCopy){
+      ui("checkHelp").hidden=true;
       ui("intro").textContent="Восстановление в отдельном пустом профиле браузера. Используйте тот же код, что и при сохранении копии. Рабочий сайт не изменится.";
       ui("folderHelp").textContent="Введите парольную фразу и выберите папку с копией. Проверка архива сама по себе не восстанавливает записи.";
       ui("verify").textContent="Проверить только архив";
