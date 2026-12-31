@@ -47,7 +47,7 @@
     '.nzv__s{margin:0 0 16px;color:var(--dim,#616D85);font-size:15px}' +
     '.nzv__in{display:block;width:100%;min-width:0;height:48px;margin:0 0 8px;padding:0 12px;border:1px solid var(--n-4,#d9d4ce);border-radius:8px;font:inherit;font-size:17px;color:inherit;background:#fff}' +
     '.nzv__in.is-bad{border-color:var(--clay-btn,#C24A28)}' +
-    '.nzv__go{display:block;width:100%;height:48px;border:0;border-radius:8px;background:var(--ink,#22304C);color:#fff;font:inherit;font-size:17px;font-weight:600;cursor:pointer}' +
+    '.nzv__go{display:block;width:100%;min-height:48px;border:0;border-radius:8px;background:var(--ink,#22304C);color:#fff;font:inherit;font-size:17px;font-weight:600;cursor:pointer;overflow-wrap:anywhere}' +
     '.nzv__go:hover{background:#2E3E60}.nzv__go:disabled{opacity:.6;cursor:progress}' +
     '.nzv__m{margin:8px 0 0;font-size:14px;color:var(--dim,#616D85)}.nzv__m a{color:var(--clay-txt,#B84625)}' +
     '.nzv__x{position:absolute;right:8px;top:8px;width:32px;height:32px;border:0;border-radius:50%;background:none;color:var(--dim,#616D85);font-size:22px;line-height:1;cursor:pointer}' +
@@ -106,7 +106,8 @@
     .svz-short .nzv__content{padding:8px 44px 12px 14px}
     .svz-short :is(.nzv__t,.xit__t){padding-right:0;font-size:20px;margin-bottom:4px}
     .svz-short :is(.nzv__s,.xit__s){font-size:14px;line-height:1.25;margin-bottom:4px}
-    .svz-short :is(.nzv__in,.nzv__go){height:44px;font-size:16px}
+    .svz-short .nzv__in{height:44px;font-size:16px}
+    .svz-short .nzv__go{min-height:44px;font-size:16px}
     body:has(.mnav.on,.hvm.on,.xit) :is(.svz,.knb,.nzv,.up5),
     body:has(.plx:not([hidden])) .knb,
     body:has(#callback:not([hidden])) .knb{display:none}
@@ -116,16 +117,22 @@
       --dock-edge:max(16px,env(safe-area-inset-right,0px));
       --dock-bottom:calc(16px + env(safe-area-inset-bottom,0px));
       --dock-width:180px;
-      --dock-height:52px
+      --dock-height:52px;
+      --dock-action:max(var(--dock-width),var(--calc-label,0px))
     }
-    .svz-compact .knb{right:var(--dock-edge);bottom:var(--dock-bottom);width:var(--dock-width);
+    .svz-compact .knb{right:var(--dock-edge);bottom:var(--dock-bottom);width:var(--dock-action);
       min-height:var(--dock-height);padding-inline:8px;justify-content:center}
-    .svz-compact .svz{right:calc(var(--dock-edge) + var(--dock-width) + 8px);bottom:var(--dock-bottom)}
+    .svz-compact .svz{right:calc(var(--dock-edge) + var(--dock-action) + 8px);bottom:var(--dock-bottom)}
     .svz-compact .svz__toggle{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:var(--dock-height);
       padding:0 16px;border:0;border-radius:999px;color:var(--ink);background:var(--card);cursor:pointer;
       font:inherit;font-weight:600;box-shadow:var(--edge),var(--sh-2)}
     .svz__toggle[aria-expanded=true]{background:var(--ink);color:#fff}
     .svz__toggle svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
+    .svz__toggle span,.knb span{white-space:nowrap;flex:none}
+    .svz-compact.svz-slim .svz__toggle{width:var(--dock-height);padding:0}
+    .svz-slim .svz__toggle span,.svz-tiny .knb span{position:absolute;transform:scale(0);clip-path:inset(50%)}
+    .svz-compact.svz-plain .knb svg{display:none}
+    .svz-compact.svz-tiny{--dock-action:var(--dock-height)}
     .svz-compact .svz__col,.svz-compact .svz__q{
       position:fixed;right:var(--dock-edge);bottom:calc(var(--dock-bottom) + var(--dock-height) + 12px);
       max-height:calc(100dvh - var(--dock-bottom) - var(--dock-height) - 32px);overflow:auto;
@@ -137,7 +144,7 @@
     .svz__toggle[aria-expanded=true] ~ .svz__col{display:grid}
     .svz__toggle[aria-expanded=true] ~ .svz__q{display:none}
     .svz__col .nzv__tab{grid-column:1/-1;width:100%;min-height:44px;writing-mode:horizontal-tb;
-      rotate:none;padding:8px;border:0;border-radius:var(--r-inner);font-size:15px}
+      rotate:none;padding:8px;border:0;border-radius:var(--r-inner);font-size:15px;white-space:normal;overflow-wrap:anywhere}
     .svz-compact .up5{bottom:var(--dock-bottom);height:var(--dock-height);left:max(16px,env(safe-area-inset-left,0px))}
     @media(max-width:620px){
       /* Отделяем закреплённые действия от читаемого текста за ними. */
@@ -156,7 +163,7 @@
     }
     @media(max-width:540px) and (orientation:portrait){
       body.svz-compact.svz-cover{
-        --dock-edge:max(16px,calc((100vw - var(--dock-width) - 108px)/2));
+        --dock-edge:max(16px,calc((100vw - var(--dock-action) - var(--talk-width,100px) - 8px)/2));
         --dock-bottom:calc(26px + env(safe-area-inset-bottom,0px))
       }
       .svz-compact .svz__col,.svz-compact .svz__q{right:calc(50vw - 134px)}
@@ -167,6 +174,12 @@
     }
     @media(max-height:500px){
       body.svz-compact{--dock-height:44px;--dock-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+    }
+    @media(max-width:540px){
+      .svz-compact .up5 span,body:has(.montazh) .up5 span{display:none}
+      body:has(.montazh) .up5{width:44px;height:44px;padding:0;gap:0;justify-content:center}
+      body:has(.montazh) .nzv__tab{max-width:calc(100% - 128px);white-space:normal;overflow-wrap:anywhere}
+      body:has(.montazh) .knb{max-width:calc(100% - 32px);padding-inline:12px}
     }
     `;
 
@@ -296,8 +309,31 @@
     col.id = 'svz-links';
     toggle.setAttribute('aria-controls', col.id);
     toggle.setAttribute('aria-expanded', 'false');
-    toggle.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" stroke-linejoin="round"><path d="M5 17a9 9 0 1 1 4 3l-6 1z"/><path d="M8 10h8M8 14h5"/></svg>Связь';
+    toggle.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" stroke-linejoin="round"><path d="M5 17a9 9 0 1 1 4 3l-6 1z"/><path d="M8 10h8M8 14h5"/></svg><span>Связь</span>';
     box.insertBefore(toggle, col);
+
+    /* Измеряем сами подписи при изменении шрифта. Сворачиваем в значок
+       только то, что не умещается рядом с «Наверх». */
+    var calcText = document.querySelector('.knb span'), talkText = toggle.querySelector('span');
+    function fitDock() {
+      var body = document.body;
+      if (!calcText || !body.classList.contains('svz-compact') || !calcText.offsetWidth || !talkText.offsetWidth) return;
+      var styles = getComputedStyle(body), w = document.documentElement.clientWidth;
+      var size = parseFloat(styles.getPropertyValue('--dock-height'));
+      var min = parseFloat(styles.getPropertyValue('--dock-width'));
+      var calc = calcText.offsetWidth + 16;
+      var full = Math.max(min, calc + 22 + parseFloat(getComputedStyle(calcText.parentNode).columnGap));
+      var talk = talkText.offsetWidth + (w < 350 ? 40 : w <= 540 ? 50 : 58);
+      var space = w - (w <= 540 ? size + 38 : 160);
+      var slim = full + talk > space;
+      var plain = slim && full + size > space;
+      var tiny = plain && Math.max(min, calc) + size > space;
+      body.classList.toggle('svz-slim', slim);
+      body.classList.toggle('svz-plain', plain && !tiny);
+      body.classList.toggle('svz-tiny', tiny);
+      body.style.setProperty('--calc-label', (plain ? calc : full) + 'px');
+      body.style.setProperty('--talk-width', (slim ? size : talk) + 'px');
+    }
 
     function show(on) {
       toggle.setAttribute('aria-expanded', String(on));
@@ -310,14 +346,22 @@
       document.body.classList.toggle('svz-compact', narrow);
       if (narrow) {
         col.appendChild(tab);
+        fitDock();
         if (inLinks) toggle.focus({preventScroll:true});
       } else {
+        document.body.classList.remove('svz-slim','svz-plain','svz-tiny');
         panel.insertBefore(tab, panel.firstChild);
         if (focused === toggle) col.querySelector('a').focus({preventScroll:true});
         if (focused === tab) tab.focus({preventScroll:true});
       }
     }
     arrange();
+    window.addEventListener('resize', fitDock, {passive:true});
+    if (calcText && 'ResizeObserver' in window) {
+      var dockObserver = new ResizeObserver(fitDock);
+      dockObserver.observe(calcText);
+      dockObserver.observe(talkText);
+    }
     compact.addEventListener('change', arrange);
     if (guide) inline.addEventListener('change', arrange);
     toggle.addEventListener('click', function () {
@@ -372,14 +416,18 @@
         '<p class="nzv__t">Не любите звонки?</p>' +
         '<p class="nzv__s">Ответим только в мессенджер</p>' +
         '<input class="nzv__in" name="tg" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" ' +
-          'placeholder="@ник в Telegram" aria-label="Ваш ник в Telegram">' +
+          'placeholder="@ник в Telegram" aria-label="Ваш ник в Telegram" aria-describedby="nzv-note">' +
         '<button class="nzv__go" type="submit">Жду сообщения</button>' +
-        '<p class="nzv__m" role="status">Напишем в Telegram, звонить не будем</p>' +
+        '<p class="nzv__m" id="nzv-note" role="status">Напишем в Telegram, звонить не будем</p>' +
+        '</div><div class="nzv__content nzv__done" hidden>' +
+        '<p class="nzv__t">Готово</p><p class="nzv__s" role="status"></p>' +
+        '<button type="button" class="nzv__go">Указать другой ник</button>' +
         '</div></form>';
     document.body.appendChild(w);
     var tab = w.querySelector('.nzv__tab'), p = w.querySelector('.nzv__p'), inp = w.querySelector('.nzv__in'),
         go = w.querySelector('.nzv__go'), msg = w.querySelector('.nzv__m');
-    var unwatch;
+    var entry = p.querySelector('.nzv__content'), done = p.querySelector('.nzv__done');
+    var hint = msg.textContent, unwatch;
     function open(on) {
       if (unwatch) unwatch();
       p.hidden = !on;
@@ -387,7 +435,7 @@
       tab.setAttribute('aria-expanded', on ? 'true' : 'false');
       if (on) {
         unwatch = watchViewport(p);
-        var target = p.querySelector('input') || p.querySelector('.nzv__x');
+        var target = done.hidden ? inp : p.querySelector('.nzv__x');
         target.focus({preventScroll:true});
         target.scrollIntoView({block:'nearest',behavior:'instant'});
       }
@@ -401,33 +449,51 @@
       e.preventDefault();
       open(false);
     });
-    function nick(v) {
-      v = v.trim().replace(/^(https?:\/\/)?(t\.me|telegram\.me)\//i, '').replace(/^@/, '');
-      return /^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(v) ? '@' + v : '';
+    function clearError() {
+      inp.classList.remove('is-bad');
+      inp.removeAttribute('aria-invalid');
+      msg.textContent = hint;
     }
-    inp.addEventListener('input', function () { inp.classList.remove('is-bad'); });
+    function busy(on) {
+      inp.readOnly = go.disabled = on;
+      go.textContent = on ? 'Отправляем…' : 'Жду сообщения';
+      p.setAttribute('aria-busy', String(on));
+    }
+    done.querySelector('button').addEventListener('click', function () {
+      done.hidden = true;
+      entry.hidden = false;
+      clearError();
+      inp.focus();
+      inp.select();
+    });
+    inp.addEventListener('input', clearError);
     p.addEventListener('submit', function (e) {
       e.preventDefault();
-      var tg = nick(inp.value);
-      if (!tg) {
+      if (go.disabled || entry.hidden) return;
+      var contact = window.mtdParseContact && window.mtdParseContact(inp.value);
+      if (!contact || !contact.tg) { fail({code:'bad_tg'}); return; }
+      clearError();
+      if (!window.mtdLeadSend) { fail(); return; }
+      inp.focus({preventScroll:true});
+      busy(true);
+      window.mtdLeadSend({ kind: 'Ответим без звонка', tg: contact.tg }).then(function () {
+        var active = p.contains(document.activeElement);
+        busy(false);
+        entry.hidden = true;
+        done.hidden = false;
+        done.querySelector('.nzv__s').textContent = 'Напишем вам в Telegram: ' + contact.tg + '. Звонить не будем.';
+        if (active) p.querySelector('.nzv__x').focus({preventScroll:true});
+      }, fail);
+    });
+    function fail(error) {
+      busy(false);
+      if (error && error.code === 'bad_tg') {
         inp.classList.add('is-bad');
-        msg.textContent = 'Ник — латиницей, от 5 знаков, например @ivan_petrov';
-        inp.focus();
+        inp.setAttribute('aria-invalid', 'true');
+        msg.textContent = 'Проверьте ник. Нужны от 5 до 32 знаков, например @ivan_petrov';
+        if (p.contains(document.activeElement)) inp.focus();
         return;
       }
-      if (!window.mtdLeadSend) { fail(); return; }
-      go.disabled = true;
-      go.textContent = 'Отправляем…';
-      window.mtdLeadSend({ kind: 'Ответим без звонка', tg: tg }).then(function () {
-        var active = p.contains(document.activeElement);
-        p.querySelector('.nzv__content').innerHTML = '<p class="nzv__t">Готово</p><p class="nzv__s"></p>';
-        p.querySelector('.nzv__s').textContent = 'Напишем вам в Telegram: ' + tg + '. Звонить не будем.';
-        if (active) p.querySelector('.nzv__x').focus({preventScroll:true});
-      }, function () { fail(); });
-    });
-    function fail() {
-      go.disabled = false;
-      go.textContent = 'Жду сообщения';
       msg.innerHTML = 'Не получилось отправить. Напишите нам сами: <a href="' + TG + '" target="_blank" rel="noopener">Telegram</a> · ' +
         '<a href="https://wa.me/' + WA + '" target="_blank" rel="noopener">WhatsApp</a>';
     }
@@ -486,9 +552,9 @@
         '<div class="nzv__content">' +
         '<p class="xit__t" id="xit-t">Уже уходите?</p>' +
         '<p class="xit__s">Пришлём 3 похожих дома с ценами в мессенджер</p>' +
-        '<input class="nzv__in" type="text" autocomplete="tel" autofocus placeholder="Телефон или @ник" aria-label="Телефон или ник в Telegram">' +
+        '<input class="nzv__in" type="text" autocomplete="tel" autofocus placeholder="Телефон или @ник" aria-label="Телефон или ник в Telegram" aria-describedby="xit-note">' +
         '<button class="nzv__go" type="submit">Прислать подборку</button>' +
-        '<p class="xit__m" role="status">Звонить не будем, если не попросите</p></div></form>';
+        '<p class="xit__m" id="xit-note" role="status">Звонить не будем, если не попросите</p></div></form>';
       document.body.appendChild(w);
       var f = w.querySelector('form'), inp = w.querySelector('input'), go = w.querySelector('.nzv__go'), m = w.querySelector('.xit__m');
       var unwatch = watchViewport(w);
@@ -517,18 +583,38 @@
       w.addEventListener('click', function (e) { if (e.target === w) close(); });
       w.querySelector('.nzv__x').addEventListener('click', close);
       w.showModal();
+      var hint = m.textContent, caption = go.textContent;
+      function clearError() {
+        inp.classList.remove('is-bad');
+        inp.removeAttribute('aria-invalid');
+        m.textContent = hint;
+      }
+      function invalid() {
+        inp.classList.add('is-bad');
+        inp.setAttribute('aria-invalid', 'true');
+        m.textContent = 'Введите полный номер или ник Telegram от 5 до 32 знаков, например @ivan_petrov';
+        inp.focus();
+      }
+      inp.addEventListener('input', clearError);
       f.addEventListener('submit', function (e) {
         e.preventDefault();
-        var v = inp.value.trim(), lead = { kind: 'Подборка похожих домов' };
-        if (/[A-Za-z@]/.test(v)) lead.tg = v; else lead.phone = v;
-        if (!window.mtdLeadSend || v.replace(/\D/g, '').length < 10 && !lead.tg) { inp.classList.add('is-bad'); inp.focus(); return; }
-        go.disabled = true;
+        if (go.disabled) return;
+        var lead = window.mtdParseContact && window.mtdParseContact(inp.value.trim());
+        if (!lead || !window.mtdLeadSend) { invalid(); return; }
+        lead.kind = 'Подборка похожих домов';
+        clearError();
+        inp.focus({preventScroll:true});
+        inp.readOnly = go.disabled = true;
+        go.textContent = 'Отправляем…';
         window.mtdLeadSend(lead).then(function () {
+          if (!w.open) return;
           f.querySelector('.nzv__content').innerHTML = '<p class="xit__t" id="xit-t">Готово</p><p class="xit__s">Пришлём подборку в ближайшее рабочее время.</p>';
-          if (w.open) w.querySelector('.nzv__x').focus();
+          w.querySelector('.nzv__x').focus();
         }, function (er) {
-          go.disabled = false;
-          if (er && (er.code === 'bad_phone' || er.code === 'bad_tg')) { inp.classList.add('is-bad'); m.textContent = 'Проверьте номер или ник — латиницей, от 5 знаков'; return; }
+          if (!w.open) return;
+          inp.readOnly = go.disabled = false;
+          go.textContent = caption;
+          if (er && (er.code === 'bad_phone' || er.code === 'bad_tg')) { invalid(); return; }
           m.innerHTML = 'Не получилось отправить. Напишите нам сами: <a href="' + TG + '" target="_blank" rel="noopener">Telegram</a> · <a href="https://wa.me/' + WA + '" target="_blank" rel="noopener">WhatsApp</a>';
         });
       });
@@ -577,7 +663,7 @@
     b.type = 'button';
     b.className = 'up5';
     b.setAttribute('aria-label', 'Наверх');
-    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>Наверх';
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg><span>Наверх</span>';
     document.body.appendChild(b);
     var ticking = false;
     var hero = document.querySelector('[data-hero]');

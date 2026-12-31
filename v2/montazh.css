@@ -105,3 +105,23 @@
 .montazh .guide-download { align-self: center; color: var(--ink); font-size: 15px; padding-block: 12px; text-underline-offset: 4px; }
 .montazh .st-cta:has(.guide-download) > div { align-items: center; }
 .montazh:has(.guide-sheets) .play-symbol { top: auto; bottom: 6%; width: clamp(42px,9%,68px); }
+
+/* При системной замене цветов прозрачные границы треугольника закрашиваются. */
+@media(forced-colors:active){
+  .play-symbol::after{
+    forced-color-adjust:none;border:0;width:.85em;height:1.1em;background:ButtonText;
+    clip-path:polygon(0 0,100% 50%,0 100%);
+  }
+}
+.montazh .guide-failure{
+  display:grid;place-content:center;justify-items:center;gap:12px;
+  min-width:0;width:100%;padding:16px;border-radius:14px;aspect-ratio:16/10;
+  text-align:center;overflow-wrap:anywhere;background:#f0ede7;color:var(--ink);
+}
+.montazh .player .guide-failure{aspect-ratio:16/9;background:#192738;color:#fff}
+.montazh .guide-failure button{
+  min-height:44px;max-width:100%;padding:8px 18px;font:inherit;font-weight:600;
+  color:var(--ink);background:#fff;border:1px solid currentColor;border-radius:999px;cursor:pointer;
+}
+.montazh .guide-failure button:focus-visible{outline:2px solid currentColor;outline-offset:-5px}
+.montazh .player video[hidden]{display:none}

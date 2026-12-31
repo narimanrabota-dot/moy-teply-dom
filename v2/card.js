@@ -117,7 +117,7 @@
   var blocks = [].slice.call(document.querySelectorAll('[data-pln]'));
   if (!blocks.length) return;
 
-  var box, title, segC, segV, pic, side, shut, back = null;
+  var box, title, segC, segV, pic, side, shut, failure, back = null;
   var st = { cards: [], c: 0, v: 0 };
 
   function el(tag, cls, text) {
@@ -141,6 +141,7 @@
   blocks.forEach(function (block) {
     var cards = [].slice.call(block.querySelectorAll('.pln__c'));
     cards.forEach(function (card, ci) {
+      if (!card.id && card.dataset.n) card.id = 'plan-' + card.dataset.n;
       var imgs  = [].slice.call(card.querySelectorAll('.pln__m img'));
       var tiles = [].slice.call(card.querySelectorAll('.pln__t'));
       card._v = 0;
@@ -157,6 +158,16 @@
       show(0);
     });
   });
+
+  /* Даже старая ссылка на снятый вариант ведёт к доступным планам. */
+  function planTarget() {
+    var hash = location.hash;
+    if (!/^#plan-\d+$/.test(hash) || document.getElementById(hash.slice(1))) return;
+    var plans = document.getElementById('plan');
+    if (plans) plans.scrollIntoView({block: 'start'});
+  }
+  window.addEventListener('hashchange', planTarget);
+  planTarget();
 
   function build() {
     box = el('div', 'plx');
@@ -176,6 +187,19 @@
     var stage = el('div', 'plx__stage');
     pic = el('img');
     stage.appendChild(pic);
+    failure = el('div', 'plx__failure');
+    failure.hidden = true;
+    var note = el('p', '', 'Не удалось загрузить изображение.');
+    note.setAttribute('role', 'status');
+    var retry = el('button', 'plx__retry', 'Попробовать снова');
+    retry.type = 'button';
+    retry.addEventListener('click', function () {
+      var selected = segV.hidden ? shut : segV.querySelector('.is-on');
+      selected.focus({preventScroll: true});
+      loadView(views(st.cards[st.c])[st.v]);
+    });
+    failure.append(note, retry);
+    stage.appendChild(failure);
     /* описание плана справа от картинки — если у планировки оно есть */
     side = el('div', 'plx__side');
     side.hidden = true;
@@ -221,6 +245,21 @@
     reveal(segV.querySelector('.is-on'));
   }
 
+  /* Отклик от предыдущего вида не должен менять уже выбранный план. */
+  function loadView(view) {
+    var image = el('img');
+    image.alt = view.alt;
+    failure.hidden = true;
+    image.addEventListener('error', function () {
+      if (pic !== image || box.hidden) return;
+      image.hidden = true;
+      failure.hidden = false;
+    }, {once: true});
+    pic.replaceWith(image);
+    pic = image;
+    image.src = view.src;
+  }
+
   function draw() {
     var card = st.cards[st.c], v = views(card);
     if (st.v >= v.length) st.v = 0;
@@ -229,8 +268,7 @@
     seg(segC, st.cards.map(label), st.c, function (i) { st.c = i; draw(); });
     var names = [].slice.call(card.querySelectorAll('.pln__t span')).map(function (s) { return s.textContent; });
     seg(segV, v.map(function (x, i) { return names[i] || (i ? '3D-вид' : 'Чертёж'); }), st.v, function (i) { st.v = i; draw(); });
-    pic.src = v[st.v].src;
-    pic.alt = v[st.v].alt;
+    loadView(v[st.v]);
     var n = card.getAttribute('data-n');
     var txt = n && document.querySelector('.pld__p[data-pane="' + n + '"] .pld__txt');
     box.classList.toggle('plx--side', !!txt);
@@ -335,6 +373,7 @@
         var r = document.getElementById(id);
         if (r) r.hidden = !open;
       });
+      if (open && b.getAttribute('aria-controls').indexOf('inc-o-') !== -1) recount();
     }
     function updateAll() {
       if (!all) return;
@@ -382,11 +421,33 @@
     /* доп. опции: галочка — метки опции темнеют, «Итого с выбранными» = цена дома + отмеченные опции */
     var opts = [].slice.call(box.querySelectorAll('tr.inc-opt input[type="checkbox"]'));
     var sums = [].slice.call(box.querySelectorAll('[data-base]'));
+    var single = window.matchMedia('(max-width:900px)');
+    var remembered = new WeakSet();
     function rub(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₽'; }
     function recount() {
       var add = sums.map(function () { return 0; });
       opts.forEach(function (c) {
         var row = c.closest('tr');
+        var cell = row.cells[1 + Number(box.dataset.pick)];
+        var unavailable = single.matches && cell && !cell.hasAttribute('data-v');
+        if (unavailable) {
+          if (c.checked) remembered.add(c);
+          c.checked = false;
+          c.disabled = true;
+          if (cell.textContent.trim() === '—') {
+            cell.classList.add('inc-unavailable');
+            cell.textContent = 'Нет в этой комплектации';
+          }
+        } else if (c.disabled) {
+          c.disabled = false;
+          c.checked = remembered.has(c);
+          remembered.delete(c);
+          var skipped = row.querySelector('.inc-unavailable');
+          if (skipped) {
+            skipped.textContent = '—';
+            skipped.classList.remove('inc-unavailable');
+          }
+        }
         row.classList.toggle('is-on', c.checked);
         if (!c.checked) return;
         [].forEach.call(row.querySelectorAll('td[data-v]'), function (td) { add[+td.getAttribute('data-col')] += +td.getAttribute('data-v'); });
@@ -395,7 +456,11 @@
     }
     opts.forEach(function (c) { c.addEventListener('change', recount); });
     box.addEventListener('inc:prices', recount);   // calc-live.js обновил цены из калькулятора
-    if (opts.length) recount();   // браузер мог восстановить галочки после перезагрузки
+    if (opts.length) {
+      /* При переходе «Назад» браузер может восстановить значения уже после pageshow. */
+      window.addEventListener('pageshow', function () { setTimeout(recount, 0); });
+      single.addEventListener('change', recount);
+    }
 
     /* телефон и планшет: одна комплектация за раз — переключатель над таблицей */
     var heads = [].slice.call(box.querySelectorAll('thead th.inc-h'));
@@ -407,6 +472,7 @@
     function pick(i) {
       box.setAttribute('data-pick', String(i));
       [].forEach.call(sw.children, function (b, k) { b.setAttribute('aria-pressed', k === i ? 'true' : 'false'); });
+      recount();
     }
     heads.forEach(function (h, i) {
       var b = document.createElement('button');

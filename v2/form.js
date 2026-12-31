@@ -153,7 +153,19 @@
     return /^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(v) ? '@' + v : '';
   }
   function isNick(v) { return /[A-Za-z@]/.test(v); }
-  function filled() { return isNick(tel.value) ? !!nick(tel.value) : digits(tel.value).length === 11; }
+  /* Одинаковые правила для обратного звонка, сообщения и подборки домов. */
+  function parseContact(value) {
+    if (isNick(value)) {
+      var tg = nick(value);
+      return tg ? { tg: tg } : null;
+    }
+    if (!/^[+\d\s()\-‑–]+$/.test(value)) return null;
+    var d = digits(value);
+    if (d.length === 10 && !/^\s*\+/.test(value)) d = '7' + d;
+    return /^[78]\d{10}$/.test(d) ? { phone: '+7' + d.slice(1) } : null;
+  }
+  window.mtdParseContact = parseContact;
+  function filled() { return !!parseContact(tel.value); }
   function bad() {
     err.hidden = false;
     tel.classList.add('is-bad');
@@ -162,8 +174,41 @@
     err.scrollIntoView({ block: 'nearest', behavior: 'instant' });
   }
 
-  tel.addEventListener('input', function () {
-    if (!isNick(tel.value) && digits(tel.value)) tel.value = format(tel.value);
+  /* Скобку или дефис маска добавит снова. Вместе с разделителем
+     удаляем соседнюю цифру, оставляя само редактирование браузеру. */
+  tel.addEventListener('beforeinput', function (e) {
+    var raw = tel.value, start = tel.selectionStart, end = tel.selectionEnd;
+    if (e.isComposing || start !== end || isNick(raw)) return;
+    if (e.inputType === 'deleteContentBackward' && start > 0) {
+      while (start && !/\d/.test(raw[start - 1])) start--;
+      if (start !== end) tel.setSelectionRange(Math.max(0, start - 1), end);
+    } else if (e.inputType === 'deleteContentForward' && end < raw.length) {
+      while (end < raw.length && !/\d/.test(raw[end])) end++;
+      if (end !== start) tel.setSelectionRange(start, Math.min(end + 1, raw.length));
+    }
+  });
+  function mask() {
+    var raw = tel.value, d = digits(raw);
+    if (isNick(raw)) return;
+    if (!d) {
+      if (/^[+\s()\-]*$/.test(raw)) tel.value = '';
+      return;
+    }
+    var next = format(raw);
+    if (next === raw) return;
+    /* В середине строки считаем цифры, а не символы маски. */
+    var pos = tel.selectionStart, count = digits(raw.slice(0, pos)).length;
+    if (!/^[78]/.test(d)) count++;
+    var caret = pos === raw.length ? next.length : 0;
+    while (count && caret < next.length) {
+      if (/\d/.test(next[caret++])) count--;
+    }
+    tel.value = next;
+    tel.setSelectionRange(caret, caret);
+  }
+  tel.addEventListener('input', function (e) {
+    if (e.isComposing) return;
+    mask();
     calm.hidden = isNick(tel.value);
     if (filled()) { err.hidden = true; tel.classList.remove('is-bad'); tel.removeAttribute('aria-invalid'); }
   });

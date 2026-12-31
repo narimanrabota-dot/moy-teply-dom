@@ -1,5 +1,5 @@
 /* политика конфиденциальности */
-.pol{max-width:860px}
+.pol{max-width:860px;overflow-wrap:anywhere}
 .pol .wayp__t{overflow-wrap:anywhere;hyphens:manual}
 .pol:has(.pol__date) .wayp__t{hyphens:auto}
 .pol__lead{
@@ -9,10 +9,12 @@
 }
 .pol__s{margin-top:clamp(32px,4vw,48px)}
 .pol__t{
-  display:grid;grid-template-columns:auto 1fr;gap:var(--sp-12);align-items:baseline;
+  display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--sp-12);align-items:baseline;
   margin:0 0 var(--sp-12);font-size:var(--fs-lg);font-weight:600;
   letter-spacing:-.02em;line-height:1.2;
 }
+.pol__t:not(:has(.pol__n)){grid-template-columns:minmax(0,1fr)}
+.pol__t a,.pol li{hyphens:auto}
 .pol__n{
   font-size:var(--fs-sm);font-weight:700;color:var(--clay-txt);
   font-variant-numeric:tabular-nums;

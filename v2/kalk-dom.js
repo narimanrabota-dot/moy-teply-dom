@@ -51,8 +51,8 @@
       '<div class="kn-optsum"><span>Доп-опции</span><b id="kn-optsum">—</b></div>' +
       '<button type="button" class="kn-go" id="kn-calc">Рассчитать</button>' +
       '<button type="button" class="kn-reset" id="kn-reset">сбросить к базовой комплектации</button>' +
-      '<div class="kn-res" id="kn-res" hidden>' +
-        '<span class="kn-res__k">Итого</span><b class="kn-res__v" id="kn-total">—</b>' +
+      '<div class="kn-res" id="kn-res" role="region" aria-labelledby="kn-total-title kn-total" tabindex="-1" hidden>' +
+        '<span class="kn-res__k" id="kn-total-title">Итого</span><b class="kn-res__v" id="kn-total">—</b>' +
         '<p class="kn-res__n" id="kn-note"></p>' +
         '<div class="kn-gifts"><p class="kn-gifts__h" id="kn-gifts-h"></p><ul id="kn-gifts"></ul></div>' +
         '<div class="kn-lead"><p class="kn-lead__t">Смета по строкам — в PDF</p>' +
@@ -489,6 +489,7 @@
       }
       return;
     }
+    $('kn-res').focus({ preventScroll: true });
     $('kn-res').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' });
   });
   $('kn-reset').addEventListener('click', function () {

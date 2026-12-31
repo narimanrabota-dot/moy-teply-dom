@@ -49,7 +49,12 @@
     var panel = item.querySelector('.nav__sub');
     if (!link || !panel) return;
     link.setAttribute('aria-expanded', 'false');
-    item.addEventListener('pointerenter', function () { showSub(link); });
+    item.addEventListener('pointerenter', function () {
+      /* Проход указателя через соседний заголовок не должен прятать
+         выбранную с клавиатуры ссылку, пока она ждёт Enter. */
+      if (expanded && expanded !== link && expanded.nextElementSibling.contains(document.activeElement)) return;
+      showSub(link);
+    });
     item.addEventListener('pointerleave', function () {
       if (expanded === link && !item.contains(document.activeElement)) showSub(null);
     });
@@ -128,11 +133,37 @@
     if (isOpen() && !mnav.contains(e.target) && !burg.contains(e.target) && !e.target.closest('#callback')) close(false);
   });
 
-  /* окно расширили — меню не должно остаться висеть дублем */
-  compact.addEventListener('change', function (e) {
-    showSub(null);
-    if (!e.matches) close(false);
-  });
+  /* Даже на широком экране меню может не поместиться при увеличении
+     размера букв. Считаем только первую строку, без ширины подменю. */
+  var row = hdr.querySelector('.dn'), nav = hdr.querySelector('.nav');
+  var brand = hdr.querySelector('.logo'), call = hdr.querySelector('.dn > .btn');
+  function fitMenu() {
+    var tight = false;
+    if (!compact.matches && row && nav && brand && call) {
+      var style = getComputedStyle(row);
+      var space = row.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      var need = brand.offsetWidth + call.offsetWidth + 2 * parseFloat(style.columnGap);
+      need += (nav.children.length - 1) * parseFloat(getComputedStyle(nav).columnGap);
+      for (var i = 0; i < nav.children.length; i++) need += nav.children[i].getBoundingClientRect().width;
+      tight = need > space;
+    }
+    var focused = document.activeElement;
+    hdr.classList.toggle('hdr--tight', tight);
+    if (compact.matches || tight) {
+      showSub(null);
+      if (focused === call || (nav && nav.contains(focused))) burg.focus({preventScroll:true});
+    } else {
+      close(false);
+      if (nav && (mnav.contains(focused) || focused === burg)) nav.querySelector('a').focus({preventScroll:true});
+    }
+  }
+  fitMenu();
+  window.addEventListener('resize', fitMenu, {passive:true});
+  if ('ResizeObserver' in window && row && nav && brand && call) {
+    var fitObserver = new ResizeObserver(fitMenu);
+    [row, brand, call].forEach(function (el) { fitObserver.observe(el); });
+    [].forEach.call(nav.children, function (el) { fitObserver.observe(el); });
+  }
 
   /* ── реальная высота залипшей шапки ────────────────────
      --hdr-h раньше был жёстко записан как 72px и давно разошёлся

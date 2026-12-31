@@ -1,4 +1,8 @@
 /* ── страница «Пример сметы» ──────────────────────── */
+.sh{container:estimate / inline-size;overflow-wrap:anywhere}
+.sh__f{flex-wrap:wrap}
+.sh__lg i{color:var(--clay-txt)}
+.why{overflow-wrap:anywhere}
 .sm__note{
   display:inline-block;margin:var(--sp-20) 0 0;padding:var(--sp-8) var(--sp-16);
   border-radius:999px;background:#FBE9E2;color:var(--clay-txt);
@@ -48,7 +52,8 @@
 @media(760px < width <= 900px){
   .smt th,.smt td{padding-inline:var(--sp-8)}
 }
-@media(max-width:760px){
+/* Выбираем раскладку по ширине листа в единицах текущего шрифта. */
+@container estimate (max-width:38.25em){
   .smt,.smt tbody,.smt tr,.smt td{display:block;width:100%}
   .smt thead{display:none}
   .smt tr{margin-bottom:var(--sp-12);border:1px solid #E3E6EC;border-radius:var(--r-inner);overflow:hidden}
@@ -60,9 +65,15 @@
   .smt tbody tr:nth-child(even) td{background:#fff}
   .smt__tot td::before{color:rgb(255 255 255/.7)}
 }
-@media(max-width:420px){
+@container estimate (max-width:20.25em){
   .sm__note{border-radius:var(--r-inner)}
   .smt td,.smt td::before{display:block}
   .smt td::before{margin-bottom:var(--sp-4)}
   .smt__tot td:first-child::before{display:none}
+}
+@media print{
+  .smt tr,.why__i{break-inside:avoid}
+  .smt .smt__tot td,.smt .smt__tot td::before{background:#fff!important;color:#1E2A44}
+  .smt .smt__tot{border:1px solid #1E2A44}
+  .smt .smt__tot td{border-radius:0}
 }

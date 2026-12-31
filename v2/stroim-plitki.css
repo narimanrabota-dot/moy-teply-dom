@@ -5,6 +5,8 @@
    Общий файл для страниц stroim-elektrika, stroim-kommunikacii,
    stroim-ventilyaciya, stroim-pokraska. */
 
+.shell:has(.plt){overflow-wrap:anywhere}
+.shell:has(.plt) :is(.wayp__t,.nextway__t){hyphens:auto}
 .pl-d{
   font-size:var(--fs-md);color:var(--dim);
   margin:var(--sp-16) 0 var(--sp-48);max-width:66ch;
@@ -22,8 +24,8 @@
 .plt__c img{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;background:var(--n-1)}
 .plt__c--wide img{aspect-ratio:21/9}
 .plt__c img.is-fit{object-fit:contain;padding:var(--sp-16)}
-.plt__b{padding:var(--sp-24);display:grid;gap:var(--sp-8);flex:1;align-content:start}
-.plt__hd{display:flex;align-items:center;gap:var(--sp-12)}
+.plt__b{padding:var(--sp-24);display:grid;grid-template-columns:minmax(0,1fr);gap:var(--sp-8);flex:1;align-content:start}
+.plt__hd{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-12)}
 .plt__n{
   width:28px;height:28px;border-radius:50%;background:var(--n-2);
   display:grid;place-items:center;font-size:12px;font-weight:700;flex:none;
@@ -43,7 +45,7 @@
 .pl-band{
   margin-top:var(--sp-16);padding:var(--sp-32) var(--sp-48);
   background:var(--ink);color:#fff;border-radius:var(--r-shell);
-  display:grid;grid-template-columns:1fr auto auto;gap:var(--sp-32);align-items:center;
+  display:grid;grid-template-columns:1fr auto auto;gap:var(--sp-32);align-items:center;overflow-wrap:anywhere;
 }
 .pl-band--one{grid-template-columns:1fr auto}
 .pl-band h2{margin:0;font-size:var(--fs-xl);font-weight:600;letter-spacing:-.02em}
@@ -58,6 +60,7 @@
   border-radius:50%;background:var(--clay);
 }
 .pl-o{display:flex;gap:var(--sp-16);align-items:center}
+.pl-o>div{min-width:0}
 .pl-o img{width:104px;height:78px;object-fit:cover;border-radius:var(--r-tight);flex:none;background:var(--n-8)}
 .pl-o b{display:block;font-size:var(--fs-sm);font-weight:600}
 .pl-o span{display:block;font-size:var(--fs-xs);color:rgb(255 255 255/.62);margin-top:2px}
@@ -90,11 +93,16 @@
 @media(max-width:1000px){
   .plt{grid-template-columns:1fr 1fr}
   .plt__c--wide{grid-column:span 2}
+  .pl-band:not(.pl-band--one){grid-template-columns:repeat(2,minmax(0,1fr));padding:var(--sp-24)}
+  .pl-band:not(.pl-band--one)>div:first-child{grid-column:1/-1}
 }
 @media(max-width:760px){
   .plt,.plt--two,.pl-two{grid-template-columns:1fr}
   .plt__c--wide{grid-column:auto}
   .plt__c--wide img{aspect-ratio:16/10}
-  .pl-band,.pl-band--one{grid-template-columns:1fr;padding:var(--sp-24);gap:var(--sp-24)}
+  .pl-band:not(.pl-band--one),.pl-band--one{grid-template-columns:minmax(0,1fr);padding:var(--sp-24);gap:var(--sp-24)}
   .pl-v{padding:var(--sp-24)}
+}
+@media(max-width:359px){
+  .pl-o{align-items:flex-start;flex-direction:column;gap:var(--sp-8)}
 }

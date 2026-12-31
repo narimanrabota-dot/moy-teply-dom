@@ -1,7 +1,7 @@
 /* Карусель первого экрана. Листается сама каждые 6 секунд — столько длятся ролики шапки
    (владелец 25.09.2026): слайд меняется, когда ролик доиграл. Человек листает стрелкой
    или свайпом, и после этого у слайда снова полные 6 секунд.
-   Наведение мыши не останавливает. Пауза — пока вкладка скрыта, шапка ушла
+   Наведение мыши не останавливает. Пауза — по кнопке, пока вкладка скрыта, шапка ушла
    с экрана, открыто окно заявки или по шапке ходят клавишей Tab. */
 (function () {
   var box = document.querySelector('[data-hero]');
@@ -10,6 +10,11 @@
   var next = box.querySelector('.v2n');
   if (slides.length < 2 || !next) return;
 
+  var stop = document.createElement('button');
+  stop.className = 'hero-pause';
+  stop.type = 'button';
+  var held = false;
+  next.before(stop);
   var STEP = 6000;
   var i = 0;
 
@@ -34,7 +39,7 @@
     slides[i].removeAttribute('aria-hidden');
     box.querySelectorAll('video').forEach(function (v) { v.pause(); });
     var v = slides[i].querySelector('video');
-    if (v && !calm) { v.currentTime = 0; v.play().catch(function () {}); }
+    if (v && !calm) v.currentTime = 0;
     next.setAttribute('aria-label',
       'Следующий экран, ' + ((i + 2 > slides.length) ? 1 : i + 2) + ' из ' + slides.length);
     plan();
@@ -61,25 +66,35 @@
   var seen = true;   /* без IntersectionObserver считаем, что шапка на экране */
   var kb = false;
   function paused() {
-    return document.hidden || !seen || (cb && !cb.hidden) ||
-      (kb && box.contains(document.activeElement));
+    return held || document.hidden || !seen || (cb && !cb.hidden) ||
+      (kb && box.contains(document.activeElement) && document.activeElement !== stop);
   }
   /* «уменьшить движение» в системе — сами не листаем, только стрелкой и свайпом */
   var motion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
   var calm = motion && motion.matches;
   function syncMotion() {
-    calm = motion.matches;
-    box.querySelectorAll('video').forEach(function (video) {
-      if (calm) { video.autoplay = false; video.pause(); }
-      else if (video.closest('.is-on')) video.play().catch(function () {});
-    });
+    calm = motion && motion.matches;
+    if (calm && document.activeElement === stop) next.focus({ preventScroll: true });
+    stop.hidden = !!calm;
+    stop.classList.toggle('is-held', held);
+    stop.title = held ? 'Продолжить показ слайдов' : 'Приостановить показ слайдов';
+    stop.setAttribute('aria-label', stop.title);
     plan();
   }
-  if (calm) syncMotion();
+  stop.addEventListener('click', function () {
+    held = !held;
+    syncMotion();
+  });
   if (motion && motion.addEventListener) motion.addEventListener('change', syncMotion);
   function plan() {
     clearTimeout(timer);
-    if (!calm && !paused()) timer = setTimeout(function () { show(i + 1); }, STEP);
+    var run = !calm && !paused();
+    var video = slides[i].querySelector('video');
+    if (video) {
+      if (!run) { video.autoplay = false; video.pause(); }
+      else if (video.paused) video.play().catch(function () {});
+    }
+    if (run) timer = setTimeout(function () { show(i + 1); }, STEP);
   }
 
   document.addEventListener('visibilitychange', plan);
@@ -103,5 +118,5 @@
   /* ролик первого слайда стартует чуть позже страницы — отсчёт 6 секунд от его начала */
   var v0 = slides[0].querySelector('video');
   if (v0) v0.addEventListener('playing', function once() { v0.removeEventListener('playing', once); if (i === 0) plan(); });
-  plan();
+  syncMotion();
 })();

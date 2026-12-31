@@ -25,12 +25,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="base.css?v=54">
+<link rel="stylesheet" href="base.css?v=55">
 <link rel="stylesheet" href="theme.css?v=41">
-<link rel="stylesheet" href="card.css?v=85">
+<link rel="stylesheet" href="card.css?v=86">
 <link rel="stylesheet" href="foot.css?v=8">
 <link rel="stylesheet" href="sheet.css?v=4">
-<link rel="stylesheet" href="smeta.css?v=6">
+<link rel="stylesheet" href="smeta.css?v=7">
 <link rel="stylesheet" href="cbtn.css?v=3">
 <style>
 
@@ -82,6 +82,7 @@
 @media (prefers-reduced-motion:reduce){.zk *{transition:none!important}}
 
 .z1-hero{margin-top:48px}
+.z1-h1,.z1-vs,.z1-p span{overflow-wrap:anywhere}
 .z1-h1{font-size:60px;font-weight:600;letter-spacing:-.04em;line-height:1.04}
 .z1-lead{margin-top:24px!important;font-size:20px;line-height:1.5;color:var(--dim);max-width:40ch}
 .z1-pay{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:64px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
@@ -111,6 +112,10 @@
 .z1-b::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
 .z1-b--note{color:var(--dim);font-weight:500}
 .z1-cw{padding-top:0}
+@media(min-width:1101px){
+ .z1-pay{display:flex;flex-wrap:wrap}
+ .z1-p{flex:1 0 20%;min-width:min-content}
+}
 @media(max-width:1100px){.z1-s{grid-template-columns:40px minmax(0,1fr) 320px;gap:0 24px}.z1-pay{grid-template-columns:repeat(3,minmax(0,1fr))}.z1-p:nth-child(4){padding-left:0;border-left:0}.z1-p:nth-child(n+4){border-top:1px solid var(--line)}.z1-h1{font-size:48px}}
 @media(max-width:760px){
  .z1-hero{margin-top:32px}
@@ -120,6 +125,10 @@
  .z1-p,.z1-p+.z1-p,.z1-p:nth-child(4){display:grid;grid-template-columns:88px minmax(0,1fr);align-items:baseline;padding:16px 0;border-left:0}
  .z1-p+.z1-p{border-top:1px solid var(--line)}
  .z1-p b{font-size:29px}.z1-p span{margin-top:0}
+ .z1-pay .z1-p,.z1-pay .z1-p:nth-child(4){display:flex;flex-wrap:wrap;gap:4px 8px}
+ .z1-p small{flex:0 0 100%}
+ .z1-p b{flex:0 0 80px;min-width:min-content}
+ .z1-p span{flex:1 1 152px}
  .z1-p small{grid-column:1/-1;margin-bottom:4px}
  .z1-vs{margin-top:64px}
  .z1-rail{left:13px}
@@ -383,10 +392,10 @@
 
 <div class="rvw" id="rvw" role="dialog" aria-modal="true" aria-label="Просмотр"><button type="button" class="rvw__x" id="rvwX" aria-label="Закрыть">&times;</button><div class="rvw__box"><video id="rvwV" controls playsinline></video><div class="rvw__err" id="rvwE">Не удалось загрузить видео</div></div><button type="button" class="rvw__nav rvw__nav--p" id="rvwPrev" aria-label="Предыдущее" hidden>←</button><button type="button" class="rvw__nav rvw__nav--n" id="rvwNext" aria-label="Следующее" hidden>→</button><div class="rvw__t" id="rvwT"></div>
 
-<script src="form.js?v=48"></script>
-<script src="header.js?v=51"></script>
-<script src="kalk-knopka.js?v=17" defer></script>
-<script src="svyaz.js?v=5d0722f7" defer></script>
+<script src="form.js?v=49"></script>
+<script src="header.js?v=52"></script>
+<script src="kalk-knopka.js?v=18" defer></script>
+<script src="svyaz.js?v=4b766982" defer></script>
 <script src="revs.js?v=4"></script>
 <script>
 (function(){var vs=document.querySelector('[data-z1]');if(!vs)return;var rail=vs.querySelector('.z1-rail'),fill=rail.firstChild,st=vs.querySelectorAll('.z1-s'),dots=vs.querySelectorAll('.z1-dot'),raf=0;

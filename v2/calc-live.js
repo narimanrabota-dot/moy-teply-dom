@@ -105,15 +105,111 @@
     box.dispatchEvent(new CustomEvent('inc:prices'));   // card.js пересчитает «Итого с выбранными»
   }
 
+  var budgets = {
+    'doma-do-2-mln.html': [0, 2000000],
+    'doma-2-3-mln.html': [2000000, 3000000],
+    'doma-ot-3-mln.html': [3000000, Infinity]
+  };
+
+  function projectCount(n) {
+    var end = n % 10, teens = n % 100 >= 11 && n % 100 <= 14;
+    return n + (teens ? ' проектов' : end === 1 ? ' проект' : end >= 2 && end <= 4 ? ' проекта' : ' проектов');
+  }
+
+  function tile(a, cfg, r) {
+    var href = a.getAttribute('href');
+    var key = href.replace(/^proekt-/, '').replace(/\.html.*$/, '');
+    var g = cfg.models[key], field = a.querySelector('.pcard__p');
+    if (!field || !/^от/.test(field.textContent.trim())) return null;
+    var price = num(field.textContent);
+    if (g && (cfg.manual || []).indexOf(key) < 0) {
+      var updated = compute(g, r).packages[0];
+      if (sane(price, updated)) price = updated;
+    }
+    return {link: a, href: href, field: field, price: price, model: g};
+  }
+
+  function refreshSummary(items, budget) {
+    var summary = document.querySelector('.cat__h .cat__s');
+    var note = document.querySelector('.cat .seo-note p');
+    if (!summary) return;
+    if (!items.length) {
+      if (budget) {
+        put(summary, 'Сейчас в этом диапазоне нет проектов. Можно выбрать другой бюджет.');
+        if (note) note.hidden = true;
+      }
+      return;
+    }
+    var low = items[0].price, high = items[items.length - 1].price;
+    var amount = low === high ? rub(low) : 'от ' + rub(low).slice(0, -2) + ' до ' + rub(high);
+    if (!budget) {
+      put(summary, summary.textContent.replace(/от\s+[\d\s]+₽$/, 'от ' + rub(low)));
+      if (note && !note.children.length) {
+        put(note, note.textContent.replace(/от\s+[\d\s]+до\s+[\d\s]+₽/, amount));
+      }
+      return;
+    }
+    var count = projectCount(items.length);
+    function area(key) {
+      var values = items.map(function (item) { return item.model[key]; });
+      var format = function (n) { return n.toLocaleString('ru-RU', {maximumFractionDigits: 1}); };
+      var min = format(Math.min.apply(null, values)), max = format(Math.max.apply(null, values));
+      return (min === max ? min : 'от ' + min + ' до ' + max) + '\u00a0м²';
+    }
+    var sizes = area('A');
+    put(summary, count + ' · ' + sizes + ' с\u00a0террасой · от ' + rub(low));
+    put(note, 'В подборке ' + count + '. Общая площадь с террасой — ' + sizes +
+      ', терраса — ' + area('T') + '. Цена — ' + amount + '.');
+  }
+
   function tiles(cfg, r) {
-    [].forEach.call(document.querySelectorAll('a.pcard[href^="proekt-"]'), function (a) {
-      var key = a.getAttribute('href').replace(/^proekt-/, '').replace(/\.html.*$/, '');
-      var g = cfg.models[key];
-      var p = a.querySelector('.pcard__p');
-      if ((cfg.manual || []).indexOf(key) >= 0) return;
-      if (!g || !p || !/^от/.test(p.textContent.trim())) return;
-      var v = compute(g, r).packages[0];
-      if (sane(num(p.textContent), v)) put(p, 'от ' + rub(v));
+    var grid = document.querySelector('.cat .chips + .pgrid');
+    var budget = grid && budgets[location.pathname.split('/').pop()];
+    var selector = 'a.pcard[href^="proekt-"]';
+    function list(host) {
+      return [].map.call(host.querySelectorAll(selector), function (a) { return tile(a, cfg, r); })
+        .filter(Boolean).sort(function (a, b) { return a.price - b.price; });
+    }
+    function render(items) {
+      items.forEach(function (item) { put(item.field, 'от ' + rub(item.price)); });
+      if (grid) refreshSummary(items, budget);
+    }
+    if (!budget) {
+      render(list(grid || document));
+      return;
+    }
+
+    /* Соседние подборки могут обменяться домами. Нужны именно опубликованные
+       плитки каталога: в выгрузке также есть скрытые и архивные модели. */
+    if (r['tier:cold'] === cfg.defaults['tier:cold'] && r['tier:houseMin'] === cfg.defaults['tier:houseMin']) return;
+    return fetch('katalog.html', {mode: 'same-origin'}).then(function (response) {
+      if (!response.ok) throw new Error('Нет каталога');
+      return response.text();
+    }).then(function (html) {
+      var template = document.createElement('template');
+      template.innerHTML = html;
+      var catalog = template.content.querySelector('.cat .chips + .pgrid');
+      if (!catalog) return;
+      var all = list(catalog);
+      if (!all.length || all.some(function (item) { return !item.model; })) return;
+      var selected = all.filter(function (item) {
+        return item.price >= budget[0] && item.price < budget[1];
+      });
+      var current = list(grid);
+      var hasFocus = grid.contains(document.activeElement);
+      var previous = document.activeElement;
+      selected = selected.map(function (item) {
+        return current.find(function (old) { return old.href === item.href; }) || item;
+      });
+      render(selected);
+      selected.forEach(function (item, i) {
+        if (grid.children[i] !== item.link) grid.insertBefore(item.link, grid.children[i] || null);
+      });
+      while (grid.children.length > selected.length) grid.lastElementChild.remove();
+      if (hasFocus && !grid.contains(document.activeElement)) {
+        var target = grid.contains(previous) ? previous : grid.firstElementChild || document.querySelector('.cat .chips a');
+        if (target) target.focus({preventScroll: true});
+      }
     });
   }
 
@@ -125,7 +221,7 @@
         if (!map) return;
         var r = merge(cfg.defaults, map);
         card(cfg, r);
-        tiles(cfg, r);
+        return tiles(cfg, r);
       });
     })
     .catch(function () {});

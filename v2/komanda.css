@@ -1,7 +1,12 @@
 /* Раздел «Наша команда»: карточки раскрываются по нажатию. */
 
-.km{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
-@media(min-width:760px){.km{grid-template-columns:repeat(4,1fr);gap:24px}}
+.km{
+  display:grid;gap:16px;overflow-wrap:anywhere;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,max(6.5em,50% - 8px)),1fr));
+}
+@media(min-width:760px){
+  .km{grid-template-columns:repeat(auto-fit,minmax(min(100%,max(8em,25% - 18px)),1fr));gap:24px}
+}
 
 .km__p{background:var(--card);border-radius:var(--r-inner);box-shadow:var(--edge);overflow:hidden;
   display:flex;flex-direction:column}
@@ -26,14 +31,15 @@
 /* margin-top:auto — «Подробнее» прижато к низу, линия одна во всех карточках */
 .km__more{display:inline-flex;align-items:center;gap:6px;margin-top:auto;padding-top:12px;align-self:flex-start;
   font-size:var(--fs-xs);font-weight:600;color:var(--clay-txt)}
-.km__more svg{width:14px;height:14px;transition:transform .2s}
+.km__more svg{width:14px;height:14px;flex:none;transition:transform .2s}
 .km__p[open] .km__more{color:var(--dim)}
 .km__p[open] .km__more span:first-child,.km__p:not([open]) .km__more span:nth-child(2){display:none}
 .km__p[open] .km__more svg{transform:rotate(180deg)}
 
 .km__t{margin:0;padding:0 16px 16px;font-size:var(--fs-xs);color:var(--dim);line-height:1.5}
+.km__t,.km__r{hyphens:auto}
 @media(max-width:360px){
-  .km__b,.km__t{padding-inline:10px;overflow-wrap:anywhere}
+  .km__b,.km__t{padding-inline:10px}
   .km__more{gap:3px}
 }
 @media(min-width:760px){.km__t{font-size:var(--fs-sm);padding-bottom:20px}}
