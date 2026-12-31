@@ -1,77 +1,59 @@
-/* Видео-отзыв под шапкой главной: широкая рамка «планшет», большая кнопка запуска */
+/* Обложки на главной. На всю фотографию нажимается одна кнопка. */
 .hv{margin-top:var(--sp-24,24px);padding-top:0}
-.hv-tab{position:relative;padding:12px;border-radius:32px;background:#fff;box-shadow:0 0 0 1px rgb(30 42 68/.1),0 40px 80px -32px rgb(30 42 68/.45)}
-.hv-tab video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:20px;background:#E4E1DB}
-.hv-play{position:absolute;inset:12px;display:grid;place-content:center;justify-items:center;gap:16px;border:0;border-radius:20px;background:none;color:#fff;font:inherit;cursor:pointer;transition:opacity .25s ease}
-.hv-play i{position:relative;display:grid;place-items:center;width:120px;height:120px;border-radius:50%;background:#fff;color:#C2461F;box-shadow:0 24px 48px -12px rgb(30 42 68/.55);transition:transform .2s ease}
-.hv-play i::before,.hv-play i::after{content:"";position:absolute;inset:0;border-radius:50%;background:rgb(255 255 255/.55);animation:hvRing 2s ease-out infinite;pointer-events:none}
-.hv-play i::after{animation-delay:1s}
-.hv-play svg{position:relative;width:48px;height:48px;margin-left:6px}
-.hv-play span{padding:8px 16px;border-radius:999px;background:rgb(30 42 68/.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-size:17px;font-weight:600}
-.hv-play:hover i{transform:scale(1.06)}
-.hv-play:focus-visible{outline:3px solid #fff;outline-offset:-6px}
-.hv-tab.is-playing .hv-play{opacity:0;pointer-events:none}
-@keyframes hvRing{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.9);opacity:0}}
-@media (prefers-reduced-motion:reduce){.hv-play i::before,.hv-play i::after{animation:none;opacity:0}}
-@media(max-width:760px){.hv{margin-top:var(--sp-16,16px)}.hv-tab{padding:6px;border-radius:20px}.hv-tab video{border-radius:14px}.hv-play{inset:6px;border-radius:14px;gap:12px}.hv-play i{width:80px;height:80px;box-shadow:0 16px 32px -8px rgb(30 42 68/.55)}.hv-play svg{width:32px;height:32px;margin-left:4px}.hv-play span{font-size:14px}}
-
-/* два видео рядом */
 .hv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-24,24px)}
 .hv-it{margin:0}
 .hv-it figcaption{margin-top:var(--sp-12,12px);font-size:17px;line-height:1.4;color:#5A6478}
-.hv-grid .hv-tab{padding:8px;border-radius:24px}
-.hv-grid .hv-tab video{border-radius:16px}
-.hv-grid .hv-play{inset:8px;border-radius:16px;gap:12px}
-.hv-grid .hv-play i{width:88px;height:88px}
-.hv-grid .hv-play svg{width:36px;height:36px;margin-left:5px}
-.hv-grid .hv-play span{font-size:14px;padding:6px 12px}
-@media(max-width:760px){.hv-grid{grid-template-columns:1fr;gap:var(--sp-24,24px)}.hv-grid .hv-tab{padding:6px;border-radius:20px}.hv-grid .hv-tab video{border-radius:14px}.hv-grid .hv-play{inset:6px;border-radius:14px}.hv-grid .hv-play i{width:80px;height:80px}.hv-it figcaption{font-size:14px}}
+.hv-tab{
+  position:relative;container-type:inline-size;padding:8px;border-radius:24px;
+  background:#fff;box-shadow:0 0 0 1px rgb(30 42 68/.1),0 40px 80px -32px rgb(30 42 68/.45);
+}
+.hv-tab video,.hv-tab img{
+  display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;
+  border-radius:16px;background:#E4E1DB;
+}
+.hv-tab .hv-mob{display:none}
+.hv-play{
+  --size:clamp(38px,11cqw,68px);
+  position:absolute;inset:8px;display:flex;align-items:flex-end;justify-content:center;
+  gap:6px;padding:clamp(8px,2.4cqw,16px);border:0;border-radius:16px;overflow:hidden;
+  background:none;color:#fff;font:inherit;cursor:pointer;
+}
+.hv-play i{
+  position:relative;display:grid;place-items:center;flex:none;width:var(--size);height:var(--size);
+  border-radius:50%;background:#fff;color:#C2461F;box-shadow:0 12px 32px -8px rgb(30 42 68/.55);
+  transition:transform .2s ease;
+}
+.hv-play i::before,.hv-play i::after{
+  content:"";position:absolute;inset:0;border-radius:50%;background:rgb(255 255 255/.55);
+  animation:hvRing 2s ease-out infinite;pointer-events:none;
+}
+.hv-play i::after{animation-delay:1s}
+.hv-play svg{position:relative;width:44%;height:44%;margin-left:5%}
+.hv-play span{
+  position:relative;display:grid;place-items:center;height:var(--size);
+  padding:0 clamp(8px,2.4cqw,16px);border-radius:999px;white-space:nowrap;
+  background:rgb(22 32 52/.78);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  font-size:clamp(12px,3cqw,15px);font-weight:600;
+}
+.hv-play:hover i{transform:scale(1.05)}
+.hv-play:focus-visible{outline:3px solid #fff;outline-offset:-6px}
+@keyframes hvRing{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.45);opacity:0}}
+@media(prefers-reduced-motion:reduce){.hv-play i::before,.hv-play i::after{animation:none;opacity:0}}
 
-/* вторая плитка: обложка 16:9, вертикальное видео открывается в окне на весь экран */
-.hv-tab--m .hv-wide{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:20px;background:#E4E1DB}
-.hv-grid .hv-tab--m img{border-radius:16px}
-@media(max-width:760px){.hv-grid .hv-tab--m img{border-radius:14px}}
-.hvm{position:fixed;inset:0;z-index:130;display:none;place-items:center;padding:16px;background:rgb(14 21 38/.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.hvm.on{display:grid}
-.hvm__v{display:block;width:min(92vw,calc(92svh*9/16));aspect-ratio:9/16;height:auto;border-radius:16px;background:#0E1526;box-shadow:0 24px 64px -16px rgb(0 0 0/.6)}
-.hvm__x{position:absolute;top:16px;right:16px;z-index:2;display:grid;place-items:center;width:48px;height:48px;border:0;border-radius:50%;background:#fff;color:#1E2A44;font-size:28px;line-height:1;cursor:pointer;box-shadow:0 8px 24px -8px rgb(0 0 0/.5)}
-.hvm__x:focus-visible{outline:3px solid #fff;outline-offset:3px}
-
-/* телефон: у первого видео вертикальная обложка 9:16, ролик открывается в окне на весь экран */
-.hv-mob{display:none}
+/* В широком кадре подпись остаётся под текстом, в стороне от лиц. */
+.hv-tab--nk .hv-play,.hv-tab--el .hv-play{justify-content:flex-end}
+.hv-tab--vl .hv-play{justify-content:flex-start}
 @media(max-width:760px){
-  .hv-grid .hv-tab:has(.hv-mob) video{display:none}
-  .hv-tab .hv-mob{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:cover;border-radius:14px;background:#E4E1DB}
+  .hv{margin-top:var(--sp-16,16px)}
+  .hv-grid{grid-template-columns:1fr}
+  .hv-it figcaption{font-size:14px}
+  .hv-tab{padding:6px;border-radius:20px}
+  .hv-tab video,.hv-tab .hv-wide{display:none}
+  .hv-tab .hv-mob{display:block;aspect-ratio:9/16;border-radius:14px}
+  /* Вертикальные кадры: просвет между заголовком и людьми, у Николая — небо над домом. */
+  .hv-tab .hv-play{inset:6px;border-radius:14px;align-items:center;justify-content:center;padding-bottom:45cqw}
+  .hv-tab--nk .hv-play{padding-bottom:100cqw}
+  .hv-tab--el .hv-play{padding-bottom:63cqw}
 }
-.hvm__v--h{width:min(92vw,calc(92svh*16/9));aspect-ratio:16/9}
-
-/* компьютер: кнопка первого видео сдвинута на свободную траву между людьми и не закрывает лица */
-@media(min-width:761px){
-  .hv-grid .hv-it:first-child .hv-play{padding:22% 0 0 18%}
-}
-
-/* телефон: у второго видео тоже вертикальная обложка; кнопка поднята над головами */
-@media(max-width:760px){
-  .hv-tab--m .hv-wide{display:none}
-  .hv-tab--m .hv-play{padding-bottom:26%}
-}
-
-/* плитка Елены: кнопка строго по центру, место под неё освобождено на обложках; на телефоне кнопка чуть меньше, чтобы не касаться лиц */
-@media(max-width:760px){.hv-tab--el .hv-play i{width:64px;height:64px}.hv-tab--el .hv-play svg{width:26px;height:26px;margin-left:3px}.hv-tab--el .hv-play{gap:8px}}
-
-/* значок строго в центре кадра (подпись «Смотреть» — под ним, не сдвигая значок) */
-.hv-tab--el .hv-play span{position:absolute;left:50%;top:calc(50% + 58px);transform:translateX(-50%);white-space:nowrap}
-@media(max-width:760px){.hv-tab--el .hv-play span{top:calc(50% + 44px)}}
-.hv-tab--el .hv-play{padding:0!important}
-
-/* плитка Николая: на компьютере обложка 16:9, на телефоне 9:16; кнопка на свободной траве справа — не закрывает дом и лица */
-/* обложка с синей плашкой (18.11): дом во всю ширину, значок обычного размера с подписью «Смотреть · 7 мин» на траве рядом с парнем в белом, ниже террасы */
-.hv-tab--nk .hv-play{display:block;padding:0!important}
-.hv-tab--nk .hv-play span{position:absolute;left:71.5%;bottom:8px;transform:translateX(-50%);white-space:nowrap}
-.hv-tab--nk .hv-play i{position:absolute;left:calc(71.5% - 44px);top:calc(100% - 113px);width:88px;height:88px}
-.hv-tab--nk .hv-play svg{width:36px;height:36px;margin-left:5px}
-/* телефон: вертикальная обложка 9:16 — значок на траве справа внизу, под ногами людей и правее плашки */
-@media(max-width:760px){.hv-tab--nk .hv-play span{left:72%}.hv-tab--nk .hv-play i{left:calc(72% - 40px);top:calc(100% - 129px);width:80px;height:80px}.hv-tab--nk .hv-play svg{width:32px;height:32px;margin-left:4px}}
-
-/* плитка Валерия, компьютер: значок внизу слева на стене — не закрывает надпись «Сдали дом клиенту Валерию» и людей */
-@media(min-width:761px){.hv-tab--vl .hv-play{display:block;padding:0!important}.hv-tab--vl .hv-play span{position:absolute;left:24%;bottom:8px;transform:translateX(-50%);white-space:nowrap}.hv-tab--vl .hv-play i{position:absolute;left:calc(24% - 44px);top:calc(100% - 113px);width:88px;height:88px}.hv-tab--vl .hv-play svg{width:36px;height:36px;margin-left:5px}}
+.hvm .hvm__x{background:#fff;color:var(--ink);box-shadow:0 8px 24px -8px rgb(0 0 0/.5)}
+.hvm .hvm__x:hover{background:#f5f5f5}

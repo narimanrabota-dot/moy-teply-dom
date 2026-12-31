@@ -20,8 +20,14 @@
   var num = function (n) { return String(Math.round(Math.abs(n))).replace(/\B(?=(\d{3})+(?!\d))/g, NB); };
   var rub = function (n) { return (n < 0 ? '−' : '') + num(n) + NB + '₽'; };
   var signed = function (n) { return (n < 0 ? '−' : '+') + num(n) + NB + '₽'; };
-  var m2 = function (v) { return String(Math.round(v * 10) / 10).replace('.', ','); };
-  var pNum = function (v) { return parseFloat(String(v == null ? '' : v).replace(/\s/g, '').replace(',', '.')) || 0; };
+  /* В заявке оставляем ту же площадь, по которой получена цена. */
+  var m2 = function (v) { return String(v).replace('.', ','); };
+  /* Размеры сторон, диапазон и выражение нельзя молча обрезать до первой цифры. */
+  var areaPattern = /^\d+(?:[.,]\d+)?$/;
+  function pNum(v) {
+    var raw = String(v == null ? '' : v).trim();
+    return areaPattern.test(raw) ? Number(raw.replace(',', '.')) : 0;
+  }
   var ceil100 = function (v) { return Math.ceil(Math.round(v) / 100) * 100; };
   var cell = function (v) { return v < 0 ? -ceil100(-v) : ceil100(v); };   // «применённая цена», как в калькуляторе
   function plural(n, one, few, many) {
@@ -37,7 +43,7 @@
       '<button type="button" class="knp-x" id="knp-x" aria-label="Закрыть калькулятор">×</button>' +
       '<div class="kn-top"><h2 class="kn-h" id="kn-h">Калькулятор дома</h2></div>' +
       '<div class="kn-fld"><label class="kn-lbl" for="kn-l">Общая площадь дома с террасой, м²</label>' +
-        '<div class="kn-wrap"><input class="kn-in kn-in--unit" id="kn-l" type="text" inputmode="decimal" autocomplete="off" placeholder="100">' +
+        '<div class="kn-wrap"><input class="kn-in kn-in--unit" id="kn-l" type="text" inputmode="decimal" autocomplete="off" placeholder="100" aria-describedby="kn-err">' +
         '<span class="kn-unit" aria-hidden="true">м²</span></div></div>' +
       '<p class="kn-err" id="kn-err" role="alert" hidden></p>' +
       '<h3 class="kn-cap">Дополнительно</h3>' +
@@ -238,15 +244,19 @@
   }
   function render() {
     var s = engineState(st);
-    var over = pNum(st.l) > 200.01;
-    var state = over ? 'over' : s.l > 0 ? 'ok' : 'empty', ok = state === 'ok';
-    E.setState(s);
+    var raw = st.l.trim(), over = s.l > 200;
+    var incomplete = /^\d+[.,]$/.test(raw);
+    var malformed = raw && !areaPattern.test(raw) && (!incomplete || wantErr);
+    var ok = !over && s.l > 0;
+    E.setState(over ? Object.assign({}, s, { l: 0 }) : s);
 
-    var msg = state === 'over' ? UI.texts.over : wantErr && state === 'empty' ? UI.texts.empty : '';
+    var msg = over ? UI.texts.over : malformed ? 'Введите общую площадь одним числом, например 80 или 80,5.' :
+      wantErr && !ok ? UI.texts.empty : '';
     var err = $('kn-err');
     err.hidden = !msg;
     put(err, msg);
     inL.classList.toggle('is-bad', !!msg);
+    inL.setAttribute('aria-invalid', String(!!msg));
 
     var parts = [];
     UI.groups.forEach(function (g, gi) {
@@ -422,7 +432,12 @@
         b.setAttribute('aria-expanded', 'false');
         $(b.getAttribute('aria-controls')).hidden = true;
       });
-      if (willOpen) { gh.setAttribute('aria-expanded', 'true'); $(gh.getAttribute('aria-controls')).hidden = false; }
+      if (willOpen) {
+        gh.setAttribute('aria-expanded', 'true');
+        $(gh.getAttribute('aria-controls')).hidden = false;
+        var top = gh.getBoundingClientRect().top - P.getBoundingClientRect().top;
+        if (top < 8 || top + gh.offsetHeight + 112 > P.clientHeight) P.scrollTop += top - 12;
+      }
       return;
     }
     var tile = e.target.closest('[data-tile]');
@@ -466,8 +481,14 @@
   $('kn-calc').addEventListener('click', function () {
     wantErr = true;
     render();
-    if (!(pNum(st.l) > 0)) { inL.focus(); return; }
-    if ($('kn-res').hidden) return;
+    if ($('kn-res').hidden) {
+      inL.focus({ preventScroll: true });
+      P.scrollTop = 0;
+      if ($('kn-err').getBoundingClientRect().bottom + 8 > P.clientHeight) {
+        inL.closest('.kn-fld').scrollIntoView({ block: 'start', behavior: 'instant' });
+      }
+      return;
+    }
     $('kn-res').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' });
   });
   $('kn-reset').addEventListener('click', function () {
@@ -481,10 +502,11 @@
     opener = from || document.activeElement;
     render();
     P.hidden = false;
+    P.scrollTop = 0;
     OV.hidden = false;
     document.documentElement.style.overflow = 'hidden';
     if (opener && opener.setAttribute) opener.setAttribute('aria-expanded', 'true');
-    setTimeout(function () { X.focus({ preventScroll: true }); }, 30);   // не поле: на телефоне не выскакивает клавиатура
+    X.focus({ preventScroll: true });   // не открываем экранную клавиатуру до касания поля
   }
   function close() {
     if (P.hidden) return;

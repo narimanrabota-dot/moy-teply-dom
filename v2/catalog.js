@@ -14,7 +14,8 @@
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     /* хеш держит выбор при перезагрузке и в ссылке, которой делятся */
-    history.replaceState(null, '', f === 'all' ? '#catalog' : '#catalog=' + f);
+    var hash = f === 'all' ? '#catalog' : '#catalog=' + f;
+    if (location.hash !== hash) history.replaceState(history.state, '', hash);
   }
 
   /* После фильтра страница становится короче. Если полоса уже прилипла,
@@ -37,6 +38,23 @@
     b.addEventListener('click', function () { apply(b.dataset.f); toTop(); });
   });
 
-  var m = /#catalog=([a-z]+)/.exec(location.hash);
-  if (m && btns.some(function (b) { return b.dataset.f === m[1]; })) apply(m[1]);
+  function fromAddress(initial) {
+    var m = /^#catalog(?:=(.*))?$/.exec(location.hash);
+    if (!m) return;
+    var choice = btns.find(function (b) { return !b.hidden && b.dataset.f === m[1]; });
+    apply(choice ? choice.dataset.f : 'all');
+    if (!m[1]) return; // у #catalog есть собственный HTML-якорь
+
+    /* Для #catalog=серия браузер не найдёт якорь. Дождёмся раскладки
+       обложки и шрифтов, не сбрасывая восстановленное место при «Назад». */
+    var target = location.hash;
+    var reveal = function () {
+      if (location.hash !== target || (initial && window.scrollY > 0)) return;
+      bar.scrollIntoView({ block: 'start', behavior: 'instant' });
+    };
+    if (initial) document.fonts.ready.then(function () { requestAnimationFrame(reveal); });
+    else requestAnimationFrame(reveal);
+  }
+  fromAddress(true);
+  window.addEventListener('hashchange', function () { fromAddress(false); });
 }());

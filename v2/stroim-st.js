@@ -5,7 +5,11 @@
   document.querySelectorAll('.st .rv').forEach(function(el){io?io.observe(el):el.classList.add('in')});
   var calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll('.st video[data-auto]').forEach(function(v){
-    if(calm){v.removeAttribute('autoplay');v.pause();return}
+    if(calm){
+      v.removeAttribute('autoplay');v.pause();
+      if(!v.parentNode.querySelector('[data-snd]'))v.controls=true;
+      return;
+    }
     if(!('IntersectionObserver' in window))return;
     new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var p=v.play();p&&p.catch&&p.catch(function(){})}else if(v.muted)v.pause()})},{threshold:.25}).observe(v);
   });

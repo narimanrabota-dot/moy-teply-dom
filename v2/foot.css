@@ -3,8 +3,11 @@
 @media(min-width:900px){.ft{margin-top:var(--sp-96)}}
 .ft a{color:#fff}
 /* поля как у .shell — подвал стоит на общей левой линии со страницей */
-.ft__in{max-width:1280px;margin:0 auto;padding:var(--sp-48) clamp(16px,3.4vw,44px)}
-@media(min-width:900px){.ft__in{padding-block:var(--sp-64)}}
+.ft__in{
+  max-width:1280px;margin:0 auto;
+  padding:var(--sp-48) clamp(16px,3.4vw,44px) calc(var(--sp-96) + env(safe-area-inset-bottom,0px));
+}
+@media(min-width:900px){.ft__in{padding-top:var(--sp-64)}}
 .ft__lg{display:flex;align-items:center;gap:var(--sp-8);font-size:var(--fs-md);font-weight:700}
 .ft__lg svg{width:26px;height:23px;flex:none}
 .ft__lg i{font-style:normal;color:#E0603C}
@@ -27,35 +30,32 @@
 }
 .ftc__ic svg{width:22px;height:22px;display:block}
 .ftc__i .ft__k{margin-bottom:var(--sp-12)}
-.ft__tel{position:relative;font-size:var(--fs-lg);font-weight:700;letter-spacing:-.025em;text-decoration:none;display:inline-block}
+.ft__tel{font-size:var(--fs-lg);font-weight:700;letter-spacing:-.025em;text-decoration:none;display:inline-flex;align-items:center;min-height:var(--tap)}
 .ft__sm{font-size:var(--fs-xs);line-height:1.55;opacity:.78;margin-top:var(--sp-8)}
-.ft__ln{display:block;font-size:var(--fs-xs);text-decoration:none;opacity:.86;margin-top:var(--sp-8)}
+.ft__ln{display:flex;align-items:center;min-height:var(--tap);font-size:var(--fs-xs);text-decoration:none;opacity:.86}
 .ft__ln:hover{opacity:1;text-decoration:underline;text-underline-offset:3px}
 
 .ft__rule{height:1px;background:currentColor;opacity:.14;margin:clamp(28px,3vw,44px) 0}
 .ft__req{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:var(--sp-16) var(--sp-32);margin:var(--sp-16) 0 0}
-.ft__req div{display:grid;gap:var(--sp-4)}
+.ft__req div{display:grid;gap:var(--sp-4);min-width:0}
 .ft__req dt{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.14em;opacity:.6}
 .ft__req dd{margin:0;font-size:var(--fs-xs);line-height:1.5;opacity:.92;
-  letter-spacing:-.005em;font-variant-numeric:tabular-nums}
-.ft__bot{display:flex;flex-wrap:wrap;gap:var(--sp-12) var(--sp-32);align-items:baseline;font-size:var(--fs-xs);opacity:.7}
-.ft__bot a{text-decoration:none;opacity:.9}
+  letter-spacing:-.005em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.ft__bot{display:flex;flex-wrap:wrap;gap:var(--sp-8) var(--sp-32);align-items:baseline;font-size:var(--fs-xs);opacity:.7}
+.ft__bot a{display:inline-flex;align-items:center;min-height:var(--tap);text-decoration:none;opacity:.9}
 .ft__bot a:hover{opacity:1;text-decoration:underline;text-underline-offset:3px}
 .ft__bot .end{margin-left:auto}
 /* .end в шапке прячется на узких экранах (base.css) — копирайт подвала этим правилом пропадал */
 .ft__bot .end{display:inline;padding-left:0}
-/* цели касания: строки-ссылки ниже 44 px — растим область нажатия, рисунок прежний */
-.ft__ln,.ft__bot a{position:relative}
-.ft__ln::before,.ft__bot a::before,.ft__tel::before{content:"";position:absolute;left:0;right:0;top:50%;height:var(--tap,44px);transform:translateY(-50%)}
-
-@media(min-width:900px){.ft__tel{font-size:var(--fs-xl)}.ftc__i{padding:var(--sp-32)}}
+@media(min-width:901px){
+  .ft__tel{font-size:clamp(22px,2.4vw,var(--fs-xl))}
+  .ftc__i{padding:clamp(var(--sp-24),calc(4vw - 12px),var(--sp-32))}
+}
 @media(max-width:900px){
   .ftc{grid-template-columns:1fr;padding-top:0}
   .ftc::before{display:none}
   .ftc__i{border-top:3px solid #E0603C}
   .ft__bot .end{margin-left:0;flex-basis:100%}
-  /* кнопка «Калькулятор» висит в правом нижнем углу — последняя строка подвала не уходит под неё */
-  .ft__in{padding-bottom:var(--sp-96)}
 }
 
 /* реквизиты ИП (29.11.2026): шесть строк — три колонки в два ряда на компьютере */

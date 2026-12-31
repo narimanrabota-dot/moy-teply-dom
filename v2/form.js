@@ -34,6 +34,9 @@
   var head0 = head ? head.textContent : 'Заказать звонок';
   var sub0  = sub ? sub.textContent : '';
   var kind  = head0;
+  /* У разных действий одна форма. Поздний ответ относится только к
+     своему действию и тому же составу расчёта. */
+  var pending = new Map(), requestKey = '';
 
   function label(b) {
     if (!b || !b.hasAttribute || !b.hasAttribute('data-callback')) return '';
@@ -41,23 +44,61 @@
   }
 
   /* ── открытие и закрытие ───────────────────────────── */
+  /* На телефоне клавиатура может уменьшить только видимую часть окна.
+     Учитываем её, оставляя масштабирование страницы самому браузеру. */
+  var viewport = window.visualViewport;
+  function fit() {
+    if (ov.hidden || !viewport) return;
+    var reduced = viewport.scale === 1 && viewport.height < window.innerHeight;
+    ov.style.height = reduced ? viewport.height + 'px' : '';
+    ov.style.top = reduced ? viewport.offsetTop + 'px' : '';
+    if (form.contains(document.activeElement)) {
+      document.activeElement.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    }
+  }
   function open(trigger) {
     last = trigger || document.activeElement;
     from = trigger || null;
-    if (form.dataset.state === 'done') reset();
+    reset();
     kind = label(trigger) || head0;
+    requestKey = JSON.stringify([kind, context()]);
+    var waiting = pending.get(requestKey);
+    if (waiting) {
+      tel.value = waiting.tg || format(waiting.phone);
+      if (!waiting.tg) nocall.checked = !!waiting.nocall;
+      state('sending');
+    }
+    calm.hidden = isNick(tel.value);
     if (head) head.textContent = kind;
     if (sub) sub.textContent = (trigger && trigger.getAttribute && trigger.getAttribute('data-cb-text')) || sub0;
     ov.hidden = false;
-    document.body.style.overflow = 'hidden';
-    /* один кадр на раскладку, потом фокус: иначе поле ещё не фокусируемо */
-    setTimeout(function () { tel.focus(); }, 30);
+    document.body.classList.add('callback-open');
+    if (viewport) {
+      viewport.addEventListener('resize', fit);
+      viewport.addEventListener('scroll', fit);
+      fit();
+    }
+    form.scrollTop = 0;
+    tel.focus({ preventScroll: true });
   }
   function close() {
     if (ov.hidden) return;
     ov.hidden = true;
-    document.body.style.overflow = '';
-    if (last && last.focus) last.focus();
+    requestKey = '';
+    if (viewport) {
+      viewport.removeEventListener('resize', fit);
+      viewport.removeEventListener('scroll', fit);
+    }
+    document.body.classList.remove('callback-open');
+    if (!last || !last.isConnected || !last.getClientRects().length || getComputedStyle(last).visibility === 'hidden') {
+      last = document.querySelector('.burg[aria-expanded="true"],.dn [data-callback]');
+      if (!last || !last.getClientRects().length) last = document.querySelector('.burg');
+    }
+    if (last && last.focus) {
+      last.focus({ preventScroll: true });
+      /* За время заявки высота экрана могла поменяться. */
+      if (last.closest('.knp,.mnav')) last.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    }
   }
 
   /* кнопки заявки ищем при нажатии, а не при загрузке: калькулятор дома дорисовывает свои кнопки позже */
@@ -72,17 +113,23 @@
 
   document.addEventListener('keydown', function (e) {
     if (ov.hidden) return;
-    if (e.key === 'Escape') { close(); return; }
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopImmediatePropagation(); // меню или калькулятор под заявкой остаются открыты
+      close();
+      return;
+    }
     if (e.key !== 'Tab') return;
     /* ловушка фокуса: из окна нельзя уйти табом на страницу под ним */
     var f = [].filter.call(ov.querySelectorAll('button, input, a[href]'), function (el) {
-      return el.tabIndex >= 0 && el.getClientRects().length > 0;
+      return !el.disabled && el.tabIndex >= 0 && el.getClientRects().length > 0;
     });
     if (!f.length) return;
     var first = f[0], lastEl = f[f.length - 1];
-    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); lastEl.focus(); }
+    if (!ov.contains(document.activeElement)) { e.preventDefault(); (e.shiftKey ? lastEl : first).focus(); }
+    else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); lastEl.focus(); }
     else if (!e.shiftKey && document.activeElement === lastEl) { e.preventDefault(); first.focus(); }
-  });
+  }, true);
 
   /* ── маска +7 (___) ___-__-__ ──────────────────────── */
   function digits(v) { return v.replace(/\D/g, ''); }
@@ -110,13 +157,15 @@
   function bad() {
     err.hidden = false;
     tel.classList.add('is-bad');
+    tel.setAttribute('aria-invalid', 'true');
     tel.focus();
+    err.scrollIntoView({ block: 'nearest', behavior: 'instant' });
   }
 
   tel.addEventListener('input', function () {
     if (!isNick(tel.value) && digits(tel.value)) tel.value = format(tel.value);
     calm.hidden = isNick(tel.value);
-    if (filled()) { err.hidden = true; tel.classList.remove('is-bad'); }
+    if (filled()) { err.hidden = true; tel.classList.remove('is-bad'); tel.removeAttribute('aria-invalid'); }
   });
   tel.addEventListener('blur', function () { if (!isNick(tel.value) && digits(tel.value) === '7') tel.value = ''; });
 
@@ -280,21 +329,38 @@
   });
 
   function state(s) {
+    var busy = s === 'sending';
     form.dataset.state = s;
-    go.disabled = s === 'sending';
-    go.textContent = s === 'sending' ? 'Отправляем…' : goT;
+    form.setAttribute('aria-busy', String(busy));
+    tel.readOnly = busy;
+    ok.disabled = nocall.disabled = go.disabled = busy;
+    go.textContent = busy ? 'Отправляем…' : goT;
   }
 
   function send(lead) {
+    var key = requestKey;
+    if (pending.has(key)) return;
+    pending.set(key, lead);
+    clearFailure();
     state('sending');
+    tel.focus({ preventScroll: true });
     post(lead).then(function () {
+      pending.delete(key);
       unqueue(lead);
-      done(tel.value);
+      if (key === requestKey) done(lead);
     }, function (e) {
-      if (e && (e.code === 'bad_phone' || e.code === 'bad_tg')) { state(''); bad(); return; }
-      queue(lead);
-      fail();
+      pending.delete(key);
+      var invalid = e && (e.code === 'bad_phone' || e.code === 'bad_tg');
+      if (!invalid) queue(lead);
+      if (key !== requestKey) return;
+      if (invalid) { state(''); bad(); }
+      else fail();
     });
+  }
+
+  function clearFailure() {
+    var box = form.querySelector('.cb__err');
+    if (box) box.remove();
   }
 
   function fail() {
@@ -307,19 +373,23 @@
       form.insertBefore(box, go);
     }
     box.innerHTML = 'Заявка не ушла. Позвоните нам: <a href="tel:+79782516469">' + PHONE + '</a> — или попробуйте ещё раз.';
+    box.tabIndex = -1;
+    box.focus({ preventScroll: true });
+    box.scrollIntoView({ block: 'nearest', behavior: 'instant' });
   }
 
   var okBox = null;
-  function done(phone) {
+  function done(lead) {
+    var phone = lead.phone ? format(lead.phone) : '';
     state('done');
     [].forEach.call(form.children, function (el) { el.style.display = 'none'; });
     okBox = document.createElement('div');
     okBox.className = 'cb__ok';
     okBox.setAttribute('role', 'status');
     okBox.innerHTML = '<b>Заявка принята</b><p></p><button type="button" class="btn btn--l">Закрыть</button>';
-    okBox.querySelector('p').textContent = isNick(phone)
-      ? 'Напишем вам в Telegram: ' + nick(phone) + '. Звонить не будем.'
-      : nocall.checked
+    okBox.querySelector('p').textContent = lead.tg
+      ? 'Напишем вам в Telegram: ' + lead.tg + '. Звонить не будем.'
+      : lead.nocall
         ? 'Напишем в мессенджер на ' + phone + ' в рабочее время: ПН–ВС 11:00–18:00. Звонить не будем.'
         : 'Перезвоним на ' + phone + ' в рабочее время: ПН–ВС 11:00–18:00.';
     okBox.querySelector('button').addEventListener('click', close);
@@ -330,8 +400,10 @@
   /* окно открыли снова — форма снова пустая, номер остаётся */
   function reset() {
     if (okBox) { okBox.remove(); okBox = null; }
-    var box = form.querySelector('.cb__err');
-    if (box) box.remove();
+    clearFailure();
+    err.hidden = true;
+    tel.classList.remove('is-bad');
+    tel.removeAttribute('aria-invalid');
     [].forEach.call(form.children, function (el) { el.style.display = ''; });
     state('');
   }

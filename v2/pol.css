@@ -1,5 +1,7 @@
 /* политика конфиденциальности */
 .pol{max-width:860px}
+.pol .wayp__t{overflow-wrap:anywhere;hyphens:manual}
+.pol:has(.pol__date) .wayp__t{hyphens:auto}
 .pol__lead{
   margin:var(--sp-16) 0 0;font-size:var(--fs-md);color:var(--ink);line-height:1.55;
   padding:var(--sp-20) var(--sp-24);background:var(--card);
@@ -21,7 +23,23 @@
   margin-top:clamp(32px,4vw,48px);padding-top:var(--sp-16);
   border-top:1px solid var(--line);font-size:var(--fs-xs);color:var(--dim);
 }
+@media(max-width:420px){
+  .pol:has(.pol__date) .wayp__t{font-size:min(var(--fs-display),8.35vw)}
+  .pol__lead{padding-inline:var(--sp-16);font-size:clamp(var(--fs-sm),5vw,var(--fs-md))}
+}
 
 /* статьи (tools/stati.py): ссылки в тексте кирпичным — как во всём сайте */
 .pol .cat__s a,.pol .pol__lead a,.pol .pol__t a{color:var(--clay-txt);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 .pol .cat__s a:hover,.pol .pol__lead a:hover,.pol .pol__t a:hover{color:var(--clay-btn-h)}
+@media(max-width:420px){
+  .pol .tail{grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+  .pol .tail .btn{max-width:100%;padding:8px 16px;white-space:normal;text-align:center}
+}
+/* В подборке статьи названия, параметры и цены соседних домов делят строки. */
+@media(min-width:561px){
+  @supports(grid-template-rows:subgrid){
+    .pol .pgrid .pcard{grid-row:span 4;grid-template-rows:subgrid;row-gap:0}
+    .pol .pgrid .pcard__b{grid-row:span 3;grid-template-rows:subgrid}
+    .pol .pgrid .pcard__n,.pol .pgrid .pcard__d{align-self:start}
+  }
+}

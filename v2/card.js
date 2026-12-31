@@ -1,6 +1,36 @@
 /* Карточка проекта: слайдер галереи и раскрывающиеся списки комплектации.
    Ванильно, без зависимостей — как и остальной сайт. */
 (function () {
+  /* Прокручиваем только ленту. scrollIntoView уводит и саму страницу. */
+  function reveal(button, animate) {
+    if (!button) return;
+    var strip = button.parentElement;
+    if (!strip.clientWidth || strip.scrollWidth <= strip.clientWidth) return;
+    var frame = strip.getBoundingClientRect(), item = button.getBoundingClientRect();
+    if (!animate && item.left >= frame.left && item.right <= frame.right) return;
+    var shift = (item.left + item.right - frame.left - frame.right) / 2;
+    var smooth = animate && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    strip.scrollTo({ left: strip.scrollLeft + shift, behavior: smooth ? 'smooth' : 'instant' });
+  }
+
+  function watchStrip(strip) {
+    if (!strip) return;
+    function adjust() { reveal(strip.querySelector('button[aria-pressed=true], button.is-on')); }
+    if (window.ResizeObserver) new ResizeObserver(adjust).observe(strip);
+    else window.addEventListener('resize', adjust);
+  }
+
+  /* Узкая панель показывает общее слово «План» и номера.
+     У каждого переключателя сохраняем собственное полное название. */
+  function planNumber(button) {
+    var title = button.textContent, match = /^(Планировка\s+)(\d+)$/.exec(title);
+    if (!match) return;
+    var prefix = document.createElement('span');
+    prefix.className = 'plan-prefix';
+    prefix.textContent = match[1];
+    button.setAttribute('aria-label', title);
+    button.replaceChildren(prefix, match[2]);
+  }
 
   /* ── слайдер ────────────────────────────────────────
      Разметка уже содержит все кадры: переключение — это смена класса,
@@ -12,7 +42,8 @@
     var i      = 0;
     if (imgs.length < 2) return;
 
-    function show(n) {
+    watchStrip(sld.querySelector('.sld__th'));
+    function show(n, focusThumb) {
       i = (n + imgs.length) % imgs.length;
       imgs.forEach(function (im, k) { im.classList.toggle('is-on', k === i); });
       thumbs.forEach(function (t, k) {
@@ -20,12 +51,8 @@
         t.setAttribute('aria-current', k === i ? 'true' : 'false');
       });
       if (cap) cap.textContent = imgs[i].getAttribute('alt') || '';
-      /* выбранное превью всегда в полосе: при листании оно уходило за край */
-      var t = thumbs[i], th = t && t.parentNode;
-      if (th && th.scrollWidth > th.clientWidth) {
-        var l = t.offsetLeft - th.offsetLeft - (th.clientWidth - t.offsetWidth) / 2;
-        th.scrollTo({ left: Math.max(0, l), behavior: 'smooth' });
-      }
+      if (focusThumb && thumbs[i]) thumbs[i].focus({preventScroll: true});
+      reveal(thumbs[i], !focusThumb);
     }
 
     thumbs.forEach(function (t, k) {
@@ -38,8 +65,11 @@
 
     /* стрелки клавиатуры работают, когда слайдер в фокусе */
     sld.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowLeft')  { show(i - 1); e.preventDefault(); }
-      if (e.key === 'ArrowRight') { show(i + 1); e.preventDefault(); }
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      var index = thumbs.indexOf(e.target);
+      var from = index === -1 ? i : index;
+      show(from + (e.key === 'ArrowLeft' ? -1 : 1), index !== -1);
     });
 
     /* свайп: только горизонтальный жест, вертикальный отдаём прокрутке */
@@ -79,8 +109,6 @@
       });
     });
   });
-
-}());
 
 /* ── планировки: чертёж и 3D рядом, по нажатию — на весь экран ──
    Разметка: [data-pln] > .pln__c > .pln__m (кадры) + .pln__t (плитки вида).
@@ -140,6 +168,8 @@
     title = el('b', 'plx__t');
     segC = el('div', 'plx__seg');
     segV = el('div', 'plx__seg');
+    watchStrip(segC);
+    watchStrip(segV);
     shut = el('button', 'plx__x', 'Закрыть');
     shut.type = 'button';
     bar.appendChild(title); bar.appendChild(segC); bar.appendChild(segV); bar.appendChild(shut);
@@ -161,7 +191,7 @@
       if (box.hidden) return;
       if (e.key === 'Escape') { close(); return; }
       if (e.key !== 'Tab') return;
-      var f = [].slice.call(box.querySelectorAll('button')).filter(function (b) { return b.offsetParent; });
+      var f = [].slice.call(box.querySelectorAll('button,.plx__side')).filter(function (b) { return b.offsetParent; });
       var i = f.indexOf(document.activeElement);
       if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
       else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
@@ -173,11 +203,22 @@
     host.hidden = labels.length < 2;
     labels.forEach(function (text, i) {
       var b = el('button', i === active ? 'is-on' : '', text);
+      if (host === segC) planNumber(b);
       b.type = 'button';
       b.setAttribute('aria-pressed', i === active ? 'true' : 'false');
-      b.addEventListener('click', function () { pick(i); });
+      b.addEventListener('click', function () {
+        pick(i);
+        // draw() заново создал переключатели. Фокус должен остаться на выбранном.
+        var selected = host.querySelector('.is-on');
+        if (selected) selected.focus({preventScroll: true});
+      });
       host.appendChild(b);
     });
+  }
+
+  function revealSelection() {
+    reveal(segC.querySelector('.is-on'));
+    reveal(segV.querySelector('.is-on'));
   }
 
   function draw() {
@@ -195,6 +236,7 @@
     box.classList.toggle('plx--side', !!txt);
     side.hidden = !txt;
     if (txt) { side.innerHTML = txt.innerHTML; side.scrollTop = 0; }
+    if (!box.hidden) revealSelection();
   }
 
   function open(cards, c, v, trigger) {
@@ -203,6 +245,7 @@
     back = trigger;
     draw();
     box.hidden = false;
+    revealSelection();
     document.documentElement.style.overflow = 'hidden';
     shut.focus();
   }
@@ -222,18 +265,30 @@
   var d = document.getElementById('pld');
   if (d && d.showModal) {
     var seg = [].slice.call(d.querySelectorAll('.pld__seg button'));
+    seg.forEach(planNumber);
     var panes = [].slice.call(d.querySelectorAll('.pld__p'));
     var body = d.querySelector('.pld__b');
     var back = null;
+    watchStrip(d.querySelector('.pld__seg'));
 
     function show(n) {
       seg.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-n') === n ? 'true' : 'false'); });
       panes.forEach(function (p) { p.hidden = p.getAttribute('data-pane') !== n; });
       body.scrollTop = 0;
+      if (d.open) reveal(d.querySelector('.pld__seg [aria-pressed=true]'));
     }
 
     document.querySelectorAll('[data-pld]').forEach(function (b) {
-      b.addEventListener('click', function () { back = b; show(b.getAttribute('data-pld')); d.showModal(); });
+      b.addEventListener('click', function () {
+        back = b;
+        show(b.getAttribute('data-pld'));
+        d.showModal();
+        var active = d.querySelector('.pld__seg [aria-pressed=true]');
+        if (active) {
+          active.focus({preventScroll: true});
+          reveal(active);
+        }
+      });
     });
     seg.forEach(function (b) { b.addEventListener('click', function () { show(b.getAttribute('data-n')); }); });
     d.querySelector('[data-close]').addEventListener('click', function () { d.close(); });
@@ -265,6 +320,7 @@
     });
   }
 }());
+}());
 
 /* ── включено в стоимость ───────────────────────────
    Нажатие на раздел раскрывает подробности, кнопка — все разделы сразу.
@@ -280,14 +336,47 @@
         if (r) r.hidden = !open;
       });
     }
+    function updateAll() {
+      if (!all) return;
+      var expanded = tgs.every(function (b) { return b.getAttribute('aria-expanded') === 'true'; });
+      all.setAttribute('aria-expanded', String(expanded));
+      all.textContent = expanded ? 'Свернуть всё' : 'Раскрыть всё';
+    }
     tgs.forEach(function (b) {
-      b.addEventListener('click', function () { set(b, b.getAttribute('aria-expanded') !== 'true'); });
+      b.addEventListener('click', function () {
+        set(b, b.getAttribute('aria-expanded') !== 'true');
+        updateAll();
+      });
     });
     if (all) all.addEventListener('click', function () {
       var open = all.getAttribute('aria-expanded') !== 'true';
       tgs.forEach(function (b) { set(b, open); });
-      all.setAttribute('aria-expanded', open ? 'true' : 'false');
-      all.textContent = open ? 'Свернуть всё' : 'Раскрыть всё';
+      updateAll();
+    });
+    updateAll();
+
+    /* Браузер при Tab не учитывает липкие заголовки. Проверяем видимую кнопку
+       или сам флажок, поскольку его input занимает всего один пиксель. */
+    box.addEventListener('focusin', function (e) {
+      var target = e.target;
+      if (!target.matches('button, input[type=checkbox]')) return;
+      requestAnimationFrame(function () {
+        if (document.activeElement !== target || !target.matches(':focus-visible')) return;
+        var mark = target.matches('input') ? target.nextElementSibling : target;
+        var rect = mark.getBoundingClientRect();
+        var header = document.querySelector('.shell--hdr');
+        var topEdge = header ? header.getBoundingClientRect().bottom : 0;
+        var prices = box.querySelector('thead th');
+        if (target.closest('tbody') && prices && getComputedStyle(prices).position === 'sticky') {
+          topEdge = Math.max(topEdge, prices.getBoundingClientRect().bottom);
+        }
+        var reserve = parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom) || 80;
+        var bottomEdge = window.innerHeight - reserve;
+        if (rect.top < topEdge + 6 || rect.bottom > bottomEdge - 6) {
+          var dy = (rect.top + rect.bottom - topEdge - bottomEdge) / 2;
+          window.scrollBy({top: dy, behavior: 'instant'});
+        }
+      });
     });
 
     /* доп. опции: галочка — метки опции темнеют, «Итого с выбранными» = цена дома + отмеченные опции */
@@ -338,7 +427,7 @@
   var bands = [].slice.call(document.querySelectorAll('[data-live]'));
   if (!bands.length) return;
 
-  var box, pic, cnt, prev, next, shut, back = null, list = [], i = 0, x0 = null;
+  var box, pic, cnt, prev, next, shut, back = null, list = [], i = 0, x0 = null, y0 = null;
   var L = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
   var R = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 
@@ -379,12 +468,18 @@
     prev.addEventListener('click', function () { show(i - 1); });
     next.addEventListener('click', function () { show(i + 1); });
     box.addEventListener('click', function (e) { if (e.target === box || e.target === stage) close(); });
-    stage.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+    stage.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1) { x0 = y0 = null; return; }
+      x0 = e.touches[0].clientX;
+      y0 = e.touches[0].clientY;
+    }, { passive: true });
+    stage.addEventListener('touchcancel', function () { x0 = y0 = null; }, { passive: true });
     stage.addEventListener('touchend', function (e) {
       if (x0 === null) return;
       var dx = e.changedTouches[0].clientX - x0;
-      x0 = null;
-      if (Math.abs(dx) > 40) show(i + (dx < 0 ? 1 : -1));
+      var dy = e.changedTouches[0].clientY - y0;
+      x0 = y0 = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) show(i + (dx < 0 ? 1 : -1));
     });
     document.addEventListener('keydown', function (e) {
       if (box.hidden) return;

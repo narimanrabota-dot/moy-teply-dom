@@ -1,7 +1,7 @@
 /* Первый экран — карусель. Слайд 1 прежний, дальше приглашения.
    Рамка, высота и паспарту остаются от .ob__f. */
 
-.ob__f[data-hero]{display:grid}
+.ob__f[data-hero]{display:grid;grid-template-columns:minmax(0,1fr)}
 .hsl{grid-area:1/1;opacity:0;visibility:hidden;transition:opacity .45s var(--e)}
 .hsl.is-on{opacity:1;visibility:visible}
 .hsl .ob__img{transform:scale(1.04);transition:transform .9s var(--e)}
@@ -104,8 +104,9 @@
 .v2a__rows li:first-child{padding-top:0;border-top:0}
 .v2a__rows b{font-weight:500}
 .v2a__rows i{font-size:var(--fs-xs);font-style:normal;font-weight:600;white-space:nowrap}
-.v2a__nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,1.8svh,16px) var(--sp-24);width:100%;
+.v2a__nums{display:flex;flex-wrap:wrap;gap:clamp(8px,1.8svh,16px) var(--sp-24);width:100%;
   margin-top:clamp(14px,2.6svh,24px)}
+.v2a__nums div{flex:1 0 calc((100% - var(--sp-24)) / 2);min-width:min-content;max-width:100%}
 .v2a__nums div{display:grid;align-content:start;gap:2px;padding-top:clamp(6px,1.2svh,12px);border-top:1px solid rgb(255 255 255/.22)}
 .v2a__nums b{justify-self:start;font-size:clamp(24px,4.2svh,36px);font-weight:700;letter-spacing:-.03em;line-height:1;color:#F2A27D;white-space:nowrap;
   font-variant-numeric:tabular-nums}
@@ -133,7 +134,10 @@
 
 @media(max-width:900px){
   /* телефон: рамка выше, дом виден сверху, под текстом снизу — тёмная подложка, которая растёт вместе с текстом */
-  .ob__f[data-hero]:has(.hsl--args){height:clamp(640px,96svh,760px)}
+  .ob__f[data-hero]:has(.hsl--args){height:auto;min-height:clamp(640px,96svh,760px)}
+  /* Все слайды участвуют в расчёте высоты общей ячейки. */
+  .ob__f[data-hero] .hsl--args{display:grid;height:auto;grid-template-columns:minmax(0,1fr)}
+  .ob__f[data-hero] .hsl--args > .ob__c{position:relative;inset:auto;grid-template-columns:minmax(0,1fr)}
   /* сверху место под круглую стрелку: текст никогда не заходит под неё */
   .ob__f[data-hero] .hsl--args .ob__c{align-content:end;padding-top:76px}
   /* прежний первый экран (теперь шестой) — по центру, как был */
@@ -156,7 +160,7 @@
 
 @media(max-width:900px) and (orientation:landscape) and (max-height:500px){
   /* телефон лёжа: как на компьютере — текст слева, дом справа, шапка по высоте экрана */
-  .ob__f[data-hero]:has(.hsl--args){height:max(400px,calc(100svh - 24px))}
+  .ob__f[data-hero]:has(.hsl--args){min-height:max(400px,calc(100svh - 24px))}
   .hsl--args{background:none}
   .hsl--args > .ob__img{bottom:0;height:auto}
   .hsl--args > .ob__img::after{background:linear-gradient(90deg,rgb(14 20 34/.94) 0%,rgb(14 20 34/.939) 7.8%,rgb(14 20 34/.938) 15.7%,rgb(14 20 34/.935) 23.5%,rgb(14 20 34/.931) 31.3%,rgb(14 20 34/.925) 39.2%,rgb(14 20 34/.917) 47%,rgb(14 20 34/.907) 54.8%,rgb(14 20 34/.883) 62.7%,rgb(14 20 34/.725) 70.5%,rgb(14 20 34/.496) 78.3%,rgb(14 20 34/.213) 86.2%,rgb(14 20 34/0) 94%)}
@@ -171,8 +175,8 @@
   .v2a__frame{margin-top:10px;padding:var(--sp-8) var(--sp-12)}
   .v2a__rows{margin-top:6px;gap:4px}
   .v2a__rows li{padding-top:4px;font-size:var(--fs-xs)}
-  .v2a__nums{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px var(--sp-12);margin-top:10px}
-  .v2a__nums div{padding-top:4px}
+  .v2a__nums{gap:6px var(--sp-12);margin-top:10px}
+  .v2a__nums div{padding-top:4px;flex-basis:calc((100% - 2 * var(--sp-12)) / 3)}
   .v2a__nums b{font-size:20px}
   .v2a__nums span{font-size:12px}
   .v2a__cta{margin-top:10px;gap:var(--sp-8) var(--sp-24)}
@@ -194,7 +198,6 @@
 }
 @media(max-width:360px){
   /* самые узкие телефоны: рамка выше, заголовок меньше, шаги гарантии — столбиком */
-  .ob__f[data-hero]:has(.hsl--args){height:clamp(700px,100svh,760px)}
   .v2a__rows li{display:block}
   .v2a__rows i{margin-left:6px}
   .v2a__h{font-size:clamp(26px,8vw,32px)}
@@ -263,7 +266,6 @@
    «Тепло» — 4 цифры из 6, «Гарантия» — без строки о 5 годах по закону, «Брак» — только заголовки пунктов. */
 @media(max-width:620px){
   .ob__f[data-hero] .hsl .ob__c{padding-bottom:84px}
-  .ob__f[data-hero]:has(.hsl--args){height:clamp(600px,calc(100svh - 116px),760px)}
   .hsl--warm .v2a__nums > div:nth-child(n+5){display:none}
   .hsl--args .v2a__law{display:none}
   .hsl--grid .v2a__path li > span{display:none}
@@ -304,12 +306,14 @@
 @media(max-width:900px){.hsl--v1 > .ob__img,.hsl--vs > .ob__img{background-position:82% 58%}.hsl--v1 > .ob__img > .ob__vid,.hsl--vs > .ob__img > .ob__vid{object-position:82% 58%}}
 @media(prefers-reduced-motion:reduce){.hsl--v1 .ob__vid,.hsl--vs .ob__vid{display:none}}
 
-/* шапка от 1200 px: высота по самому высокому стеклу слайдов 1–5, а не только по экрану —
+/* шапка от 901 px: высота по содержимому самого высокого слайда, а не только по экрану —
    стекло всегда целиком внутри слайда, сверху и снизу не меньше 24 px (ревью 26.09.2026) */
-@media(min-width:1200px){
+@media(min-width:901px){
   .ob__f[data-hero]:has(.hsl--args){height:auto;min-height:clamp(494px,73svh,851px)}
   .ob__f[data-hero] .hsl--args{display:grid}
   .ob__f[data-hero] .hsl--args > .ob__c{position:relative;inset:auto;padding-top:var(--sp-24);padding-bottom:var(--sp-24)}
+}
+@media(min-width:1200px){
   .hsl--args.hsl--g18 .ob__c > .v2a{max-width:640px}
 }
 @media(min-width:1200px) and (min-height:861px){

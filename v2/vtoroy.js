@@ -34,20 +34,24 @@
     slides[i].removeAttribute('aria-hidden');
     box.querySelectorAll('video').forEach(function (v) { v.pause(); });
     var v = slides[i].querySelector('video');
-    if (v) { v.currentTime = 0; v.play().catch(function () {}); }
+    if (v && !calm) { v.currentTime = 0; v.play().catch(function () {}); }
     next.setAttribute('aria-label',
       'Следующий экран, ' + ((i + 2 > slides.length) ? 1 : i + 2) + ' из ' + slides.length);
     plan();
   }
   next.addEventListener('click', function () { show(i + 1); });
 
-  var x0 = null;
-  box.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+  var start = null;
+  box.addEventListener('touchstart', function (e) {
+    start = e.touches.length === 1 ? e.touches[0] : null;
+  }, { passive: true });
+  box.addEventListener('touchcancel', function () { start = null; }, { passive: true });
   box.addEventListener('touchend', function (e) {
-    if (x0 === null) return;
-    var dx = e.changedTouches[0].clientX - x0;
-    if (Math.abs(dx) > 48) show(i + (dx < 0 ? 1 : -1));
-    x0 = null;
+    if (!start) return;
+    var dx = e.changedTouches[0].clientX - start.clientX;
+    var dy = e.changedTouches[0].clientY - start.clientY;
+    start = null;
+    if (Math.abs(dx) > Math.max(48, 1.2 * Math.abs(dy))) show(i + (dx < 0 ? 1 : -1));
   }, { passive: true });
 
   /* Автолистание. По фокусу стоим, только если последней нажата клавиша Tab:
@@ -61,7 +65,18 @@
       (kb && box.contains(document.activeElement));
   }
   /* «уменьшить движение» в системе — сами не листаем, только стрелкой и свайпом */
-  var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var motion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
+  var calm = motion && motion.matches;
+  function syncMotion() {
+    calm = motion.matches;
+    box.querySelectorAll('video').forEach(function (video) {
+      if (calm) { video.autoplay = false; video.pause(); }
+      else if (video.closest('.is-on')) video.play().catch(function () {});
+    });
+    plan();
+  }
+  if (calm) syncMotion();
+  if (motion && motion.addEventListener) motion.addEventListener('change', syncMotion);
   function plan() {
     clearTimeout(timer);
     if (!calm && !paused()) timer = setTimeout(function () { show(i + 1); }, STEP);

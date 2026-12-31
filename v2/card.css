@@ -18,6 +18,12 @@
 .crumbs span[aria-hidden]{color:var(--n-400,var(--dim))}
 /* текущая страница не уходит отдельной строкой — длинное название обрезается многоточием */
 .crumbs [aria-current]{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* На телефоне сразу под путём уже есть полное название в h1.
+   Оставляем видимыми все переходы, а текущий пункт — для чтения вслух. */
+@media(max-width:520px){
+  .crumbs [aria-current]{position:absolute;width:1px;height:1px;clip-path:inset(50%)}
+  .crumbs span:has(+ [aria-current]){display:none}
+}
 .back{
   display:inline-flex;align-items:center;gap:var(--sp-8);
   margin-top:var(--sp-24);
@@ -98,7 +104,7 @@
   .specs:has(> :nth-child(5):last-child) > .spec:nth-child(n+4){grid-column:span 3}
 }
 /* плашка цены, ушедшая под заголовок, — во всю ширину, а не висит слева на полэкрана */
-@media(max-width:1000px){.prod__buy{width:100%}}
+@media(max-width:1080px){.prod__buy{width:100%;justify-content:space-between}}
 
 @media(max-width:700px){
   .prod__buy{width:100%;padding:var(--sp-16)}
@@ -110,6 +116,21 @@
   .spec__u{font-size:var(--fs-xs)}
 }
 @media(max-width:560px){.cta__go{width:100%}}
+
+/* Размер «12,5 × 8,2 м» должен помещаться рядом с иконкой на границах сетки. */
+@media(max-width:360px){
+  .cta__go{font-size:16px;padding-left:var(--sp-12);gap:var(--sp-8);white-space:normal}
+}
+@media(max-width:350px){
+  .prod>.specs .spec{padding-inline:var(--sp-8)}
+}
+@media(min-width:701px) and (max-width:740px){
+  .prod>.specs .spec{padding-inline:var(--sp-16);column-gap:var(--sp-12)}
+}
+@media(min-width:1200px){
+  .prod>.specs .spec{padding-inline:var(--sp-12);column-gap:var(--sp-8)}
+  .prod>.specs .spec:nth-child(4) .spec__v{font-size:var(--fs-lg)}
+}
 
 /* ── заголовок экрана ────────────────────────────────
    Эталон: 34px, по центру, прописными, за 88px до галереи. */
@@ -331,13 +352,13 @@ main > .sec:first-child > .shell > .back:first-child{margin-top:0}
 .cat .rel__all + .sech{margin-top:var(--sp-48)}
 @media(min-width:900px){.cat .rel__all + .sech{margin-top:var(--sp-64)}}
 .pcard{
-  display:grid;grid-template-rows:auto 1fr;
+  display:grid;grid-template-rows:auto 1fr;grid-template-columns:minmax(0,1fr);
   background:var(--card);border-radius:var(--r-shell);overflow:hidden;
   box-shadow:var(--edge);
   transition:box-shadow .24s var(--e),transform .24s var(--e);
 }
 .pcard:hover{box-shadow:var(--edge),var(--sh-1);transform:translateY(-2px)}
-.pcard__ph{position:relative;display:block;aspect-ratio:3/2;background:var(--ph);line-height:0}
+.pcard__ph{position:relative;width:100%;min-width:0;display:block;aspect-ratio:3/2;background:var(--ph);line-height:0}
 .pcard__ph img{width:100%;height:100%;object-fit:cover}
 .pcard__pill{
   position:absolute;left:var(--sp-12);bottom:var(--sp-12);
@@ -357,7 +378,7 @@ main > .sec:first-child > .shell > .back:first-child{margin-top:0}
   font-size:var(--fs-xs);font-weight:600;line-height:1.3;white-space:nowrap;
 }
 /* цена прижата к низу: в одном ряду цены стоят на одной линии, даже если название в две строки */
-.pcard__b{display:grid;align-content:start;grid-template-rows:auto auto 1fr;gap:var(--sp-8);padding:var(--sp-24)}
+.pcard__b{display:grid;min-width:0;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere;align-content:start;grid-template-rows:auto auto 1fr;gap:var(--sp-8);padding:var(--sp-24)}
 .pcard__b > .pcard__p{align-self:end}
 .pcard__n{font-size:var(--fs-lg);font-weight:600;letter-spacing:-.015em;line-height:1.15}
 .pcard__d{font-size:var(--fs-xs);color:var(--dim);line-height:1.35}
@@ -418,14 +439,14 @@ main > .sec:first-child > .shell > .back:first-child{margin-top:0}
 /* Отзывы и сданные объекты — всегда по 4 в ряд, даже если последний ряд неполный (владелец 05.10.2026: «карточки очень большие, нужно 4 в ряд») */
 
 .rev{
-  display:grid;grid-template-rows:auto 1fr;gap:0;
+  display:grid;grid-template-rows:auto 1fr;grid-template-columns:minmax(0,1fr);gap:0;
   padding:0;border:0;text-align:left;cursor:pointer;font-family:inherit;color:inherit;
   background:var(--card);border-radius:var(--r-shell);overflow:hidden;
   box-shadow:var(--edge);
   transition:box-shadow .24s var(--e),transform .24s var(--e);
 }
 .rev:hover{box-shadow:var(--edge),var(--sh-1);transform:translateY(-2px)}
-.rev__ph{position:relative;aspect-ratio:4/5;background:var(--ph);line-height:0}
+.rev__ph{position:relative;width:100%;min-width:0;aspect-ratio:4/5;background:var(--ph);line-height:0}
 .rev__ph img{width:100%;height:100%;object-fit:cover}
 
 /* кружок «плей» поверх обложки */
@@ -448,65 +469,82 @@ main > .sec:first-child > .shell > .back:first-child{margin-top:0}
   background:rgb(34 48 76/.68);color:#fff;font-size:var(--fs-xs);line-height:1.2;
   -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
 }
-.rev__b{display:grid;align-content:start;gap:var(--sp-4);padding:var(--sp-24)}
+.rev__b{display:grid;min-width:0;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere;align-content:start;gap:var(--sp-4);padding:var(--sp-24)}
 .rev__n{font-size:var(--fs-sm);font-weight:600;letter-spacing:-.01em}
 .rev__d{font-size:var(--fs-xs);color:var(--dim);line-height:1.35}
+
+/* В узкой паре карточек сохраняем строку для имени и место под подпись. */
+@media(max-width:400px){
+  .rev .rev__b{padding-inline:var(--sp-12)}
+  .rev__n{font-size:clamp(15px,4.4vw,17px)}
+  .rev__d{hyphens:auto}
+}
 
 /* ── окно плеера ─────────────────────────────────────*/
 .rvw{
   position:fixed;inset:0;z-index:120;display:none;
-  place-items:center;padding:clamp(16px,4vw,48px);
+  width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;
+  grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto;
+  place-items:center;gap:8px;
+  padding:clamp(8px,2vh,24px) clamp(16px,4vw,48px);
   background:rgb(14 21 38/.82);
   -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
 }
+.rvw::backdrop{background:transparent}
 .rvw.on{display:grid}
+html:has(.rvw.on){overflow:hidden}
+.rvw__stage{
+  grid-area:2/1/3/-1;place-self:stretch;display:grid;place-items:center;
+  min-height:0;min-width:0;container-type:size;
+}
 .rvw__box{
-  /* и по высоте экрана: на невысоком окне кадр 16:9 обрезался сверху и снизу */
-  position:relative;width:min(1100px,100%,calc((100svh - 160px) * 16 / 9));aspect-ratio:16/9;
+  /* Подпись и навигация вне кадра. На низком экране оставляем место шкале плеера. */
+  position:relative;width:min(1100px,100%);height:100%;
   border-radius:var(--r-inner);overflow:hidden;background:#0E1526;
   box-shadow:var(--sh-3);
 }
-.rvw__box video{width:100%;height:100%;object-fit:contain;display:block;background:#0E1526}
-/* display:block перебивал [hidden]: пустой свой плеер оставался на месте, а ролик Рутуба уезжал под него за край окна */
+@supports(width:1cqh){
+  .rvw__box{
+    --ratio:var(--rvw-ratio,1.777778);
+    width:min(1100px,100cqw,max(360px,calc(100cqh * var(--ratio))));
+    height:min(100cqh,calc(min(1100px,100cqw) / var(--ratio)));
+  }
+}
+.rvw__box :is(video,img,iframe){width:100%;height:100%;object-fit:contain;display:block;border:0}
 .rvw__box video[hidden]{display:none}
 .rvw__err{
-  position:absolute;inset:0;display:none;place-content:center;justify-items:center;gap:var(--sp-8);
-  padding:var(--sp-32);color:#fff;text-align:center;font-size:var(--fs-sm);
+  position:absolute;inset:0;display:none;place-content:safe center;justify-items:center;gap:var(--sp-12);
+  overflow:auto;padding:var(--sp-12);color:#fff;text-align:center;font-size:var(--fs-sm);
 }
 .rvw__err.on{display:grid}
-.rvw__err code{font-size:var(--fs-xs);opacity:.75}
-
+.rvw__retry{
+  min-height:var(--tap);padding:0 20px;cursor:pointer;background:#fff;color:var(--ink);
+  font:inherit;font-weight:600;border:0;border-radius:var(--r-tight);
+}
 .rvw__x,.rvw__nav{
-  position:absolute;z-index:2;display:grid;place-items:center;
+  display:grid;place-items:center;
   width:var(--tap);height:var(--tap);border:0;border-radius:50%;cursor:pointer;
   background:rgb(255 255 255/.14);color:#fff;font-size:20px;line-height:1;font-family:inherit;
   transition:background-color .2s var(--e);
 }
-.rvw__nav[hidden]{display:none}   /* display:grid выше перебивал hidden — стрелки были видны у одиночного ролика */
+.rvw__nav[hidden]{display:none}
 .rvw__x:hover,.rvw__nav:hover{background:rgb(255 255 255/.28)}
-.rvw__x{top:clamp(12px,3vw,28px);right:clamp(12px,3vw,28px);font-size:26px}
-.rvw__nav{top:50%;translate:0 -50%}
-.rvw__nav--p{left:clamp(8px,2vw,20px)}
-.rvw__nav--n{right:clamp(8px,2vw,20px)}
+.rvw__x{grid-area:1/1/2/-1;justify-self:end;font-size:26px}
+.rvw__nav--p{grid-area:3/1}
+.rvw__nav--n{grid-area:3/3}
 .rvw__t{
-  /* по центру через поля, а не через left:50% — иначе подписи доставалась половина ширины экрана */
-  position:absolute;left:var(--sp-16);right:var(--sp-16);margin-inline:auto;width:fit-content;bottom:clamp(12px,3vw,28px);
-  max-width:720px;padding:var(--sp-8) var(--sp-16);border-radius:var(--r-tight);
+  grid-area:3/2;max-width:min(100%,720px);max-height:28vh;overflow:auto;overflow-wrap:anywhere;
+  padding:var(--sp-8) clamp(6px,2vw,12px);border-radius:var(--r-tight);text-wrap:balance;
   background:rgb(0 0 0/.45);color:#fff;font-size:var(--fs-xs);text-align:center;
 }
+.rvw__t:empty{display:none}
 
 @media(max-width:900px){
   .revs__row{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-16)}
-  .rvw__box{aspect-ratio:4/3}
 }
 @media(max-width:520px){
   .rev__play{width:46px;height:46px}
   .rev__b{padding:var(--sp-12) var(--sp-16) var(--sp-16)}
-  /* стрелки уходят вниз к подписи: сбоку они закрывали по 36 px кадра */
-  .rvw__nav{top:auto;bottom:var(--sp-16);translate:none}
-  .rvw__nav--p{left:var(--sp-16)}
-  .rvw__nav--n{right:var(--sp-16)}
-  .rvw__t{left:72px;right:72px;bottom:var(--sp-16)}
 }
 /* кнопка калькулятора не просвечивает сквозь окно просмотра */
 body:has(.rvw.on) .knb{visibility:hidden}
@@ -610,6 +648,7 @@ a.ct__v:hover{color:var(--clay-txt)}
 @media(max-width:900px){.chips{flex-wrap:nowrap;gap:var(--sp-4);overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1 * clamp(16px,3.4vw,44px));padding:var(--sp-4) clamp(16px,3.4vw,44px)}.chips::-webkit-scrollbar{display:none}.chips a{flex:none;padding:0 var(--sp-12)}.seo-note{margin-top:var(--sp-48)}}
 
 .serbar{
+  scroll-margin-top:calc(var(--hdr-stick) + var(--sp-8));
   /* Липнет ровно под шапкой: высоту шапки меряет header.js, потому что
      она меняется при прокрутке. Полупрозрачности здесь быть не должно —
      сквозь неё просвечивал заголовок серии, уезжающий под полосу. */
@@ -638,6 +677,13 @@ a.ct__v:hover{color:var(--clay-txt)}
 
 /* серия, скрытая фильтром */
 .ser[hidden]{display:none}
+
+/* В низком окне после выбора серии оставляем место самой карточке. */
+@media(max-height:500px){
+  .serbar{position:relative;top:auto;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
+  .serbar__b{flex:none}
+  .cat .pcard{scroll-margin-block:calc(var(--hdr-stick) + 8px) 76px}
+}
 
 @media(max-width:900px){
   .serbar{padding:var(--sp-4);gap:var(--sp-4)}
@@ -768,7 +814,7 @@ a.ct__v:hover{color:var(--clay-txt)}
 .plx[hidden],.plx__seg[hidden]{display:none}
 .plx__bar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-8) var(--sp-12)}
 .plx__t{margin-right:auto;font-size:var(--fs-sm);font-weight:600;color:#fff}
-.plx__seg{display:flex;gap:4px;padding:4px;border-radius:999px;background:rgb(255 255 255/.14)}
+.plx__seg{display:flex;gap:4px;padding:4px;border-radius:999px;background:#384257;color:#fff}
 .plx__seg button{min-height:var(--tap);padding:0 var(--sp-16);border:0;border-radius:999px;background:transparent;font:inherit;
   font-size:var(--fs-xs);font-weight:600;color:#fff;cursor:pointer}
 .plx__seg button.is-on{background:#fff;color:var(--ink)}
@@ -807,6 +853,7 @@ a.ct__v:hover{color:var(--clay-txt)}
 .pln__db svg{flex:none;width:18px;height:18px}
 
 /* «Описание плана»: панель выезжает справа, внутри план и полный разбор */
+html:has(.pld[open]){overflow:hidden;overscroll-behavior:none}
 .pld{inset:0 0 0 auto;width:min(620px,100%);max-width:100%;height:100%;max-height:100%;margin:0;padding:0;border:0;
   background:var(--card);color:var(--ink);box-shadow:-40px 0 80px -40px rgb(16 23 38/.5)}
 .pld[open]{display:flex;flex-direction:column;animation:pld-in .25s var(--e)}
@@ -848,11 +895,13 @@ a.ct__v:hover{color:var(--clay-txt)}
 .plx__side[hidden]{display:none}
 .plx__side .pld__t{font-size:var(--fs-lg)}
 @media(max-width:760px){
-  .plx--side{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) minmax(0,48%)}
+  /* В высокой панели даём пояснениям расти постепенно. При их появлении
+     заголовок и начало текста видны сразу, чертёж остаётся крупным. */
+  .plx--side{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) clamp(128px,calc(100% - 540px),36%)}
   .plx__side{grid-column:1;grid-row:3;padding:var(--sp-24)}
 }
-/* телефон: в окне на весь экран — только план, крупно; описание открывается кнопкой «Описание плана» в карточке */
-@media(max-width:560px){
+/* На телефоне и при малой высоте отдельно доступна кнопка «Описание плана». */
+@media(max-width:560px),(max-width:760px) and (max-height:680px){
   .plx--side{grid-template-rows:auto minmax(0,1fr)}
   .plx--side .plx__side{display:none}
 }
@@ -860,12 +909,39 @@ a.ct__v:hover{color:var(--clay-txt)}
 .plx__seg,.pld__seg{max-width:100%;overflow-x:auto;scrollbar-width:none}
 .plx__seg::-webkit-scrollbar,.pld__seg::-webkit-scrollbar{display:none}
 .plx__seg button,.pld__seg button{flex:none;white-space:nowrap}
+@media(max-width:760px){
+  :is(.plx__seg,.pld__seg) .plan-prefix{display:none}
+  :is(.plx__seg,.pld__seg) button:has(.plan-prefix){min-width:var(--tap);padding-inline:6px}
+  :is(.plx__seg,.pld__seg):has(.plan-prefix)::before{
+    content:"План";align-self:center;padding-inline:12px 4px;font-size:var(--fs-xs);font-weight:500
+  }
+}
+@media(max-width:500px) and (orientation:landscape){
+  .plx__seg:has(.plan-prefix)::before{display:none}
+}
 .pln__db:focus-visible,.pld button:focus-visible,.plx__side:focus-visible{outline:2px solid var(--clay-btn);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.pld[open]{animation:none}.pld__m img,.pln__db{transition:none}}
 @media(prefers-reduced-motion:reduce){.pln__m img{transition:none}}
 /* название во всю строку, ниже счётчик слева и «Закрыть» справа — где его ищут */
 @media(max-width:560px){.plx{padding:var(--sp-8)}.plx__t{width:100%}.plx__n{margin-right:auto}}
 
+
+/* В узком окне и на повёрнутом телефоне держим управление в одну строку.
+   Если четыре варианта не помещаются, прокручивается только ряд выбора плана. */
+@media(min-width:561px) and (max-width:760px),
+      (max-width:560px) and (orientation:landscape){
+  .plx--side{padding:8px;gap:8px}
+  .plx--side .plx__t{display:none}
+  .plx--side .plx__bar{flex-wrap:nowrap;column-gap:8px}
+  .plx--side .plx__seg{min-width:0}
+  .plx--side .plx__seg + .plx__seg{flex:none}
+  .plx--side .plx__seg button,.plx--side .plx__x{padding-inline:8px}
+  .plx--side .plx__x{margin-left:auto}
+  .plx--side .plx__stage img{padding:8px}
+}
+@media(max-width:610px) and (max-height:680px){
+  .plx--side .plx__seg button,.plx--side .plx__x{padding-inline:6px;font-size:13px}
+}
 
 /* ── включено в стоимость: таблица трёх комплектаций ─
    Собирает tools/inc_block.py из tools/inc/komplektacii.json.
@@ -942,10 +1018,10 @@ button.inc-tg:hover{color:var(--clay-txt)}
 span.inc-ol{cursor:default}
 .inc-ol input{position:absolute;width:1px;height:1px;margin:0;opacity:0}
 .inc-ob{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:var(--r-tight);background:var(--card);
-  box-shadow:inset 0 0 0 1.5px var(--n-5);transition:background-color .2s var(--e),box-shadow .2s var(--e)}
+  box-shadow:inset 0 0 0 1.5px var(--n-7);transition:background-color .2s var(--e),box-shadow .2s var(--e)}
 .inc-ob::after{content:"";width:11px;height:6px;border-left:2px solid #fff;border-bottom:2px solid #fff;rotate:-45deg;translate:0 -2px;opacity:0}
 .inc-ob.is-na{visibility:hidden}
-label.inc-ol:hover .inc-ob{box-shadow:inset 0 0 0 1.5px var(--n-7)}
+label.inc-ol:hover .inc-ob{box-shadow:inset 0 0 0 1.5px var(--ink)}
 .inc-ol input:checked+.inc-ob{background:var(--ink);box-shadow:none}
 .inc-ol input:checked+.inc-ob::after{opacity:1}
 .inc-ol input:focus-visible+.inc-ob{outline:2px solid var(--clay-btn);outline-offset:2px}
@@ -959,6 +1035,26 @@ label.inc-ol:hover .inc-ob{box-shadow:inset 0 0 0 1.5px var(--n-7)}
 .inc-t tbody tr.inc-sum>:first-child{border-bottom-left-radius:var(--r-shell)}
 .inc-t tbody tr.inc-sum>:last-child{border-bottom-right-radius:var(--r-shell)}
 @media(max-width:520px){.inc[data-pick] .inc-t tr.inc-sum b{font-size:var(--fs-sm)}}
+
+/* На узких экранах длинные названия и опции не должны выталкивать цену за край.
+   В общей таблице (без data-model) цена дополнительно содержит «от». */
+@media(max-width:520px){
+  .inc[data-pick] .inc-t table{table-layout:fixed;overflow-wrap:anywhere;hyphens:auto}
+  .inc[data-pick] .inc-tg,.inc[data-pick] .inc-ol{gap:8px}
+  .inc[data-pick] .inc-ot,.inc[data-pick] .inc-tg>span{min-width:0}
+  .inc[data-pick] .inc-pill{padding-inline:8px;max-width:100%}
+}
+@media(max-width:399px){
+  .inc[data-pick] .inc-tg,.inc[data-pick] .inc-ot>span{font-size:15px}
+  .inc[data-pick] .inc-t th,.inc[data-pick] .inc-t td,.inc[data-pick] .inc-t thead th,.inc[data-pick] .inc-t tr.inc-d th{padding-inline:8px}
+}
+@media(max-width:360px) {
+  .inc[data-pick]:not([data-model]) .inc-p{font-size:var(--fs-sm)}
+}
+@media(min-width:901px) and (max-width:1040px){
+  .inc-t th,.inc-t td,.inc-t thead th{padding-inline:var(--sp-16)}
+  .inc-t tr.inc-d th{padding-left:var(--sp-24)}
+}
 
 /* ── живые фото: полоса между галереей и планировками ──
    Выбор пользователя 17.09.2026 (вариант 14.4): живые фото — дополнение, а не раздел.
@@ -988,6 +1084,7 @@ label.inc-ol:hover .inc-ob{box-shadow:inset 0 0 0 1.5px var(--n-7)}
  .live__ph img{width:56px;height:56px;margin-left:calc(-1*var(--sp-16));box-shadow:0 0 0 3px var(--card)}
  .live__t b{font-size:var(--fs-md)}.live__t small{font-size:var(--fs-xs)}}
 @media(max-width:399px){.live__t b{font-size:var(--fs-sm)}}
+@media(max-width:360px){.live__ph img{width:48px;height:48px}}
 /* просмотр живых фото — то же окно, что у планировок, но фото на тёмном и со стрелками */
 .plx__n{font-size:var(--fs-xs);color:rgb(255 255 255/.74);font-variant-numeric:tabular-nums}
 .plx--live .plx__stage{background:none}

@@ -23,7 +23,8 @@
 .hn{display:block;font-size:12px;font-weight:700;color:var(--clay);letter-spacing:.06em;margin-bottom:2px}
 
 /* вееры */
-.fan{position:relative}
+.fan{position:relative;display:block}
+.fan:focus-visible{outline:3px solid var(--clay-txt);outline-offset:3px;border-radius:8px}
 .fan .hdoc{position:absolute;top:0;left:0;width:74%}
 .fan .hdoc:nth-child(1){transform:rotate(-7deg) translate(-6%,4%);opacity:.7}
 .fan .hdoc:nth-child(2){transform:rotate(-3deg) translate(6%,2%);opacity:.86}
